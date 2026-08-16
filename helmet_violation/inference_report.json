@@ -1,0 +1,72 @@
+{
+    "model_path": "helmet_model.pt",
+    "source_video": "video(1).mp4",
+    "output_video": "output_helmet_detection.mp4",
+    "tracker": "custom_bytetrack.yaml",
+    "confidence_threshold": 0.25,
+    "violation_confidence_threshold": 0.38,
+    "device": "cpu",
+    "total_frames_processed": 2653,
+    "total_video_frames": 2653,
+    "execution_time_seconds": 391.65,
+    "average_fps": 6.77,
+    "total_unique_bikers_tracked": 28,
+    "total_unique_helmet_violators": 4,
+    "total_pedestrian_static_filtered": 569,
+    "total_with_helmet_box_detections": 2252,
+    "total_without_helmet_box_detections": 373,
+    "unique_violators": [
+        {
+            "track_id": 13,
+            "best_frame": 1379,
+            "timestamp_sec": 55.16,
+            "confidence": 0.6933,
+            "bbox": [
+                1509,
+                218,
+                1551,
+                258
+            ],
+            "crop_image": "unique_violators/unique_violator_id013_f1379_conf69.jpg"
+        },
+        {
+            "track_id": 20,
+            "best_frame": 1654,
+            "timestamp_sec": 66.16,
+            "confidence": 0.7166,
+            "bbox": [
+                1453,
+                225,
+                1491,
+                260
+            ],
+            "crop_image": "unique_violators/unique_violator_id020_f1654_conf71.jpg"
+        },
+        {
+            "track_id": 24,
+            "best_frame": 1836,
+            "timestamp_sec": 73.44,
+            "confidence": 0.7454,
+            "bbox": [
+                1465,
+                501,
+                1515,
+                556
+            ],
+            "crop_image": "unique_violators/unique_violator_id024_f1836_conf74.jpg"
+        },
+        {
+            "track_id": 26,
+            "best_frame": 2167,
+            "timestamp_sec": 86.68,
+            "confidence": 0.6004,
+            "bbox": [
+                1638,
+                341,
+                1670,
+                373
+            ],
+            "crop_image": "unique_violators/unique_violator_id026_f2167_conf60.jpg"
+        }
+    ]
+}

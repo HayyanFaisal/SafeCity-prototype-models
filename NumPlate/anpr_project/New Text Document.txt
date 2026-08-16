@@ -1,0 +1,121 @@
+import cv2
+import torch
+import os
+import time
+from ultralytics import YOLO
+
+# =================== CONFIG ===================
+MODEL_PATH = "license-plate-finetune-v1x.pt"
+VIDEO_PATH = "video.mp4"
+OUTPUT_VIDEO = "output_annotated.mp4"
+OUTPUT_CROPS = "plate_crops"
+CONFIDENCE = 0.25
+SKIP_FRAMES = 1    # 0 = process every frame, 1 = skip every 2nd frame
+IMAGE_SIZE = 640   # Prevents VRAM overflow on 4GB GPUs
+# =============================================
+
+os.makedirs(OUTPUT_CROPS, exist_ok=True)
+
+# Confirm GPU
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+print(f"[INFO] Using device: {device}")
+
+# Load YOLO Model
+print(f"[INFO] Loading model: {MODEL_PATH}")
+model = YOLO(MODEL_PATH)
+
+# Open Video File
+cap = cv2.VideoCapture(VIDEO_PATH)
+if not cap.isOpened():
+    print(f"[ERROR] Cannot open video file: {VIDEO_PATH}")
+    print("[HINT] Make sure 'video.mp4' exists in this directory.")
+    exit(1)
+
+fps = int(cap.get(cv2.CAP_PROP_FPS))
+width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+print(f"[INFO] Input Video: {width}x{height} @ {fps} FPS | Total Frames: {total_frames}")
+
+# Video Writer Output
+fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+out = cv2.VideoWriter(OUTPUT_VIDEO, fourcc, fps, (width, height))
+
+frame_count = 0
+processed = 0
+total_detections = 0
+start = time.time()
+
+print("[INFO] Processing stream... Press 'q' on the video window to stop early.")
+
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        break
+
+    frame_count += 1
+
+    # Frame Skipping Logic
+    if SKIP_FRAMES > 0 and (frame_count % (SKIP_FRAMES + 1) != 0):
+        if out is not None:
+            out.write(frame)
+        continue
+
+    processed += 1
+
+    # Run GPU Inference (half=True uses FP16 precision, reducing VRAM usage by 50%)
+    results = model(
+        frame, 
+        conf=CONFIDENCE, 
+        device=device, 
+        imgsz=IMAGE_SIZE, 
+        half=(device == 'cuda')
+    )
+
+    annotated = frame.copy()
+    num_plates = 0
+
+    if results[0].boxes is not None and len(results[0].boxes) > 0:
+        num_plates = len(results[0].boxes)
+        total_detections += num_plates
+        boxes = results[0].boxes.xyxy.cpu().numpy().astype(int)
+
+        for i, (x1, y1, x2, y2) in enumerate(boxes):
+            # Draw Bounding Box
+            cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 255, 0), 2)
+            cv2.putText(annotated, "Plate", (x1, max(y1 - 10, 15)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+
+            # Save Crop Image
+            plate_crop = frame[y1:y2, x1:x2]
+            if plate_crop.size > 0:
+                crop_path = os.path.join(OUTPUT_CROPS, f"plate_{frame_count:06d}_{i:02d}.jpg")
+                cv2.imwrite(crop_path, plate_crop)
+
+    # Status Overlay
+    info = f"Frames:{processed} | Plates:{num_plates} | Total:{total_detections}"
+    cv2.putText(annotated, info, (10, 30),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
+
+    if out is not None:
+        out.write(annotated)
+
+    # Live Window Display
+    cv2.imshow('License Plate Detection (RTX 3050 GPU)', annotated)
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+# Clean up
+cap.release()
+if out is not None:
+    out.release()
+cv2.destroyAllWindows()
+
+elapsed = time.time() - start
+print("\n" + "=" * 50)
+print(f"[SUCCESS] Processing Completed!")
+print(f"[INFO] Processed Frames: {processed}")
+print(f"[INFO] Total License Plates Detected: {total_detections}")
+print(f"[INFO] Total Time: {elapsed:.2f}s | Speed: {processed / elapsed:.2f} FPS")
+print(f"[INFO] Cropped license plates saved in: {OUTPUT_CROPS}\\")
+print("=" * 50)

@@ -1,0 +1,39 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Large Video Files (>100MB limit on GitHub)
+*.mp4
+*.avi
+*.mkv
+*.mov
+
+# Large Model Weights (>100MB)
+*.pth
+*.zip
+NumPlate/anpr_project/license-plate-finetune-v1x.pt
+accident_detection_model.pt/
+helmet_violation/bestt.pt/
+
+# Storage & Temporary Detections
+backend_storage/
+violations/
+violations_detected/
+cropped_plates/
+plate_crops/
+stitch_ui_reference/
+stitch_sentinel_traffic_ai_command_center.zip
+
+# Virtual Environments
+venv/
+.venv/
+env/
+anpr_env/
+
+# IDE / Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store

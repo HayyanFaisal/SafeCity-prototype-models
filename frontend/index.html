@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel AI - Intelligent Traffic Management Command Center</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            crimson: '#ef4444',
+                            amber: '#f59e0b',
+                            dark: '#0a0e17',
+                            surface: '#111827',
+                            elevated: '#1a2234',
+                            border: '#232f48'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts & Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/ui/styles.css">
+</head>
+<body class="bg-brand-dark text-slate-100 min-h-screen flex antialiased select-none">
+
+    <!-- ==================== LEFT SIDEBAR NAVIGATION ==================== -->
+    <aside class="w-64 bg-brand-surface border-r border-brand-border flex flex-col justify-between fixed h-full z-40">
+        <!-- App Brand Header -->
+        <div>
+            <div class="p-5 border-b border-brand-border flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-blue-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <span class="material-symbols-outlined text-white text-2xl">traffic</span>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base tracking-tight text-white flex items-center gap-1.5">
+                        SENTINEL <span class="text-xs px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">AI</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium">Traffic Enforcement Suite</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-3 space-y-1 text-sm font-medium">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all active-nav">
+                    <span class="material-symbols-outlined text-cyan-400">dashboard</span>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="switchView('live')" id="nav-live" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-emerald-400">videocam</span>
+                    <span>Live Control Room</span>
+                    <span class="ml-auto w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                </button>
+                <button onclick="switchView('anpr')" id="nav-anpr" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-blue-400">badge</span>
+                    <span>ANPR Studio</span>
+                </button>
+                <button onclick="switchView('speed')" id="nav-speed" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-amber-400">speed</span>
+                    <span>Speed Radar</span>
+                </button>
+                <button onclick="switchView('overspeed')" id="nav-overspeed" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-rose-400">electric_meter</span>
+                    <span>Overspeed + ANPR</span>
+                </button>
+                <button onclick="switchView('helmet')" id="nav-helmet" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-indigo-400">sports_motorsports</span>
+                    <span>Helmet + ANPR</span>
+                </button>
+                <button onclick="switchView('vmmr')" id="nav-vmmr" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-teal-400">palette</span>
+                    <span>Vehicle Profiler (VMMR)</span>
+                </button>
+                <button onclick="switchView('accident')" id="nav-accident" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-red-500">emergency</span>
+                    <span>Accident Detection</span>
+                </button>
+                <button onclick="switchView('alerts')" id="nav-alerts" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800/60 hover:text-white transition-all">
+                    <span class="material-symbols-outlined text-yellow-400">notifications_active</span>
+                    <span>Alerts & TextBee</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Officer Footer Card -->
+        <div class="p-4 border-t border-brand-border bg-slate-950/40">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center font-bold text-cyan-300 text-sm">
+                    JS
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-xs font-bold text-white truncate">Off. J. Smith</p>
+                    <p class="text-[11px] text-slate-400 font-mono truncate">ID: OFF-101 (Active)</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN APPLICATION CONTENT ==================== -->
+    <div class="ml-64 flex-1 flex flex-col min-h-screen">
+        <!-- Top App Bar -->
+        <header class="h-16 bg-brand-surface/90 backdrop-blur border-b border-brand-border px-6 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-4">
+                <h2 id="view-title" class="font-bold text-lg text-white">Executive Traffic Analytics Dashboard</h2>
+                <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Surveillance
+                </span>
+            </div>
+
+            <!-- Header Quick Actions & Telemetry -->
+            <div class="flex items-center gap-4">
+                <!-- GPU Health Badge -->
+                <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-brand-elevated border border-brand-border text-xs font-mono">
+                    <span class="material-symbols-outlined text-emerald-400 text-base">memory</span>
+                    <span class="text-slate-300">RTX 3050 CUDA</span>
+                    <span id="header-fps" class="text-emerald-400 font-bold">58.4 FPS</span>
+                </div>
+
+                <!-- Live Speed Limit Adjuster Badge -->
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-brand-elevated border border-brand-border text-xs">
+                    <span class="text-slate-400">Limit:</span>
+                    <span id="header-speed-limit" class="font-mono font-bold text-amber-400">50 km/h</span>
+                </div>
+
+                <!-- Live Clock -->
+                <div id="live-clock" class="font-mono text-xs text-slate-300">18:25:00</div>
+            </div>
+        </header>
+
+        <!-- Main Dynamic View Container -->
+        <main class="p-6 flex-1 overflow-y-auto">
+
+            <!-- 1. DASHBOARD OVERVIEW -->
+            <section id="view-dashboard" class="space-y-6">
+                <!-- KPI Ribbon -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="glass-panel p-5 rounded-xl">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold uppercase text-slate-400 tracking-wider">Total Vehicle Flow</span>
+                            <span class="material-symbols-outlined text-cyan-400 text-xl">commute</span>
+                        </div>
+                        <h3 id="stat-total-flow" class="text-2xl font-extrabold text-white font-mono">2,840</h3>
+                        <p class="text-xs text-emerald-400 mt-1 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-sm">trending_up</span> +8.4% vs last hour
+                        </p>
+                    </div>
+
+                    <div class="glass-panel p-5 rounded-xl">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold uppercase text-slate-400 tracking-wider">Average Velocity</span>
+                            <span class="material-symbols-outlined text-amber-400 text-xl">speed</span>
+                        </div>
+                        <h3 id="stat-avg-speed" class="text-2xl font-extrabold text-white font-mono">46.4 <span class="text-sm font-normal text-slate-400">km/h</span></h3>
+                        <p class="text-xs text-slate-400 mt-1">Corridor Flow: Smooth</p>
+                    </div>
+
+                    <div class="glass-panel p-5 rounded-xl border-rose-500/30">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold uppercase text-slate-400 tracking-wider">Total Violations</span>
+                            <span class="material-symbols-outlined text-rose-400 text-xl">gavel</span>
+                        </div>
+                        <h3 id="stat-violations" class="text-2xl font-extrabold text-rose-400 font-mono">15</h3>
+                        <p class="text-xs text-rose-300 mt-1">Overspeed: 7 | Helmet: 5 | Crashes: 3</p>
+                    </div>
+
+                    <div class="glass-panel p-5 rounded-xl">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold uppercase text-slate-400 tracking-wider">TextBee Dispatches</span>
+                            <span class="material-symbols-outlined text-emerald-400 text-xl">sms</span>
+                        </div>
+                        <h3 id="stat-sms-dispatches" class="text-2xl font-extrabold text-emerald-400 font-mono">8</h3>
+                        <p class="text-xs text-slate-400 mt-1">Infinix X670: Connected</p>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-panel p-5 rounded-xl lg:col-span-2">
+                        <h4 class="font-bold text-sm text-slate-200 mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-cyan-400">area_chart</span> Hourly Traffic Flow & Velocity
+                        </h4>
+                        <div class="h-64">
+                            <canvas id="trafficFlowChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-5 rounded-xl">
+                        <h4 class="font-bold text-sm text-slate-200 mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-rose-400">pie_chart</span> Violation Breakdown
+                        </h4>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="violationsDonutChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Infractions Table -->
+                <div class="glass-panel rounded-xl overflow-hidden">
+                    <div class="p-5 border-b border-brand-border flex items-center justify-between">
+                        <h4 class="font-bold text-sm text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-amber-400">warning</span> Recent Traffic Infractions
+                        </h4>
+                        <button onclick="switchView('live')" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300">View Live Stream &rarr;</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900/60 text-slate-400 border-b border-brand-border uppercase font-mono">
+                                <tr>
+                                    <th class="p-3.5">ID</th>
+                                    <th class="p-3.5">Time</th>
+                                    <th class="p-3.5">Infraction Type</th>
+                                    <th class="p-3.5">License Plate</th>
+                                    <th class="p-3.5">Speed</th>
+                                    <th class="p-3.5">Location</th>
+                                    <th class="p-3.5">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-violations-tbody" class="divide-y divide-brand-border/40 font-medium text-slate-200">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 2. LIVE CONTROL ROOM & INFERENCE SANDBOX -->
+            <section id="view-live" class="space-y-6 hidden">
+                <!-- Video Controls & AI Module Toggles -->
+                <div class="glass-panel p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                    <!-- Source Selector -->
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-semibold text-slate-400">Video Source:</label>
+                        <select id="video-source-select" onchange="changeVideoSource(this.value)" class="bg-brand-dark border border-brand-border rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-cyan-400">
+                            <option value="speed">Speed Estimation Clip (speed_estimation/video(1).mp4)</option>
+                            <option value="anpr">ANPR Plate Clip (anpr_project/video.mp4)</option>
+                            <option value="helmet">Helmet Violation Clip (helmet_violation/video(1).mp4)</option>
+                            <option value="accident">Accident Detection Clip (accident_input.mp4)</option>
+                        </select>
+                        <label class="cursor-pointer bg-brand-elevated hover:bg-slate-700 text-xs px-3 py-1.5 rounded-lg border border-brand-border text-slate-200 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm">upload_file</span> Upload Video
+                            <input type="file" id="video-file-upload" onchange="uploadCustomVideo(event)" class="hidden" accept="video/*">
+                        </label>
+                    </div>
+
+                    <!-- AI Module Checkbox Switches -->
+                    <div class="flex items-center gap-4 text-xs font-medium">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="toggle-anpr" checked onchange="updatePipelineModules()" class="accent-cyan-400 rounded"> ANPR
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="toggle-speed" checked onchange="updatePipelineModules()" class="accent-cyan-400 rounded"> Speed Radar
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="toggle-helmet" checked onchange="updatePipelineModules()" class="accent-cyan-400 rounded"> Helmet
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="toggle-accident" checked onchange="updatePipelineModules()" class="accent-cyan-400 rounded"> Accident
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Video Viewport & Telemetry Grid -->
+                <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+                    <!-- Live Video Stream -->
+                    <div class="xl:col-span-3 glass-panel p-2 rounded-2xl overflow-hidden flex flex-col justify-center bg-black relative">
+                        <img id="live-video-stream" src="/video_feed" alt="Live AI Inference Feed" class="w-full h-auto rounded-xl object-cover max-h-[640px]">
+                        
+                        <!-- Overlay Badges -->
+                        <div class="absolute top-5 left-5 flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded bg-black/70 backdrop-blur text-emerald-400 font-mono text-xs border border-emerald-500/30 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> LIVE INFERENCE
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Telemetry Stream Drawer -->
+                    <div class="glass-panel p-4 rounded-xl flex flex-col h-[640px]">
+                        <h4 class="font-bold text-sm text-slate-200 mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-cyan-400">terminal</span> Real-Time Telemetry
+                        </h4>
+                        
+                        <div id="live-telemetry-log" class="flex-1 overflow-y-auto space-y-2 font-mono text-xs text-slate-300 pr-1">
+                            <!-- Telemetry Events Stream -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 3. ANPR STUDIO -->
+            <section id="view-anpr" class="space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-base text-white">License Plate Recognition & OCR Verification</h3>
+                    <input type="text" id="anpr-search" oninput="filterPlates(this.value)" placeholder="Search plate characters..." class="bg-brand-dark border border-brand-border rounded-lg px-4 py-2 text-xs text-white w-64 outline-none focus:border-cyan-400 font-mono">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="anpr-plate-gallery">
+                    <!-- Dynamic Plate Cards -->
+                </div>
+            </section>
+
+
+            <!-- 4. SPEED RADAR & CALIBRATION -->
+            <section id="view-speed" class="space-y-6 hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="glass-panel p-5 rounded-xl lg:col-span-2">
+                        <h4 class="font-bold text-sm text-white mb-4">Planar Homography Calibration Grid</h4>
+                        <div class="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-300 space-y-2">
+                            <p class="text-cyan-400 font-bold">SOURCE PIXELS &rarr; TARGET METERS MAPPING:</p>
+                            <p>Point 1 (Far-Left):   [1121, 441] &rarr; [0.0m, 4.5m]</p>
+                            <p>Point 2 (Far-Right):  [1312, 433] &rarr; [1.7m, 4.5m]</p>
+                            <p>Point 3 (Near-Right): [1459, 822] &rarr; [1.7m, 0.0m]</p>
+                            <p>Point 4 (Near-Left):  [1168, 824] &rarr; [0.0m, 0.0m]</p>
+                            <p class="text-emerald-400 mt-2">Sub-Pixel Smoothing Alpha: 0.35 | Matrix Solved (RANSAC)</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-5 rounded-xl">
+                        <h4 class="font-bold text-sm text-white mb-4">Corridor Velocity Stats</h4>
+                        <div class="space-y-4 font-mono text-xs">
+                            <div class="p-3 rounded bg-slate-900/60 border border-brand-border">
+                                <span class="text-slate-400">Peak Recorded Speed:</span>
+                                <p class="text-lg font-bold text-rose-400">94.5 km/h</p>
+                            </div>
+                            <div class="p-3 rounded bg-slate-900/60 border border-brand-border">
+                                <span class="text-slate-400">Median Flow Speed:</span>
+                                <p class="text-lg font-bold text-emerald-400">46.2 km/h</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 5. OVERSPEED ENFORCEMENT + ANPR (MANUAL SPEED LIMIT SLIDER) -->
+            <section id="view-overspeed" class="space-y-6 hidden">
+                <!-- Interactive Speed Limit Adjuster Card -->
+                <div class="glass-panel p-6 rounded-xl border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-transparent">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-base text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-amber-400">tune</span> Manual Speed Limit Enforcement Slider
+                            </h3>
+                            <p class="text-xs text-slate-300 mt-1">Adjust corridor speed threshold. AI engine updates overspeed flags in real-time.</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <input type="range" id="speed-limit-slider" min="20" max="120" step="5" value="50" oninput="adjustSpeedLimit(this.value)" class="w-48 md:w-64 accent-amber-400 cursor-pointer">
+                            <div class="bg-brand-dark px-4 py-2 rounded-lg border border-brand-border font-mono font-extrabold text-xl text-amber-400">
+                                <span id="speed-limit-val">50</span> <span class="text-xs text-slate-400">KM/H</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overspeed + ANPR Paired Citation Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="overspeed-cards-container">
+                    <!-- Dynamic citation cards populated by JS -->
+                </div>
+            </section>
+
+
+            <!-- 6. HELMET VIOLATION + ANPR -->
+            <section id="view-helmet" class="space-y-6 hidden">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-base text-white">Motorcycle Helmet Compliance & License Plate Pairing</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="helmet-cards-container">
+                    <!-- Dynamic Helmet Infraction cards -->
+                </div>
+            </section>
+
+
+            <!-- 7. VEHICLE DESCRIPTION (VMMR) -->
+            <section id="view-vmmr" class="space-y-6 hidden">
+                <h3 class="font-bold text-base text-white">Vehicle Color (CLIP Zero-Shot) & Make/Model Classification</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-panel p-5 rounded-xl">
+                        <h4 class="font-bold text-sm text-cyan-400 mb-3">Detected Color Distribution</h4>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between"><span>White / Pearl</span><span class="font-mono">38%</span></div>
+                            <div class="flex justify-between"><span>Black</span><span class="font-mono">24%</span></div>
+                            <div class="flex justify-between"><span>Silver / Grey</span><span class="font-mono">22%</span></div>
+                            <div class="flex justify-between"><span>Red</span><span class="font-mono">9%</span></div>
+                            <div class="flex justify-between"><span>Blue</span><span class="font-mono">7%</span></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-5 rounded-xl lg:col-span-2">
+                        <h4 class="font-bold text-sm text-emerald-400 mb-3">Top Identified Brands & Models</h4>
+                        <div class="grid grid-cols-2 gap-3 text-xs font-mono">
+                            <div class="p-3 rounded bg-slate-900 border border-brand-border">Toyota Corolla (Sedan)</div>
+                            <div class="p-3 rounded bg-slate-900 border border-brand-border">Honda Civic (Sedan)</div>
+                            <div class="p-3 rounded bg-slate-900 border border-brand-border">Suzuki Alto (Hatchback)</div>
+                            <div class="p-3 rounded bg-slate-900 border border-brand-border">KIA Sportage (SUV)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 8. ACCIDENT DETECTION -->
+            <section id="view-accident" class="space-y-6 hidden">
+                <div class="p-5 rounded-xl border border-red-500/40 bg-red-950/20 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-red-400 text-3xl animate-bounce">e911_emergency</span>
+                        <div>
+                            <h3 class="font-bold text-base text-red-400">Emergency Collision & Hazard Monitoring Room</h3>
+                            <p class="text-xs text-slate-300">Automated multi-vehicle crash detection with instant emergency SMS broadcast.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="accident-cards-container">
+                    <!-- Dynamic Accident Freeze Frames -->
+                </div>
+            </section>
+
+
+            <!-- 9. ALERTS & TEXTBEE INTEGRATION -->
+            <section id="view-alerts" class="space-y-6 hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Webhook Configuration -->
+                    <div class="glass-panel p-5 rounded-xl space-y-4">
+                        <h4 class="font-bold text-sm text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-yellow-400">webhook</span> TextBee SMS Webhook Configuration
+                        </h4>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">API Key</label>
+                            <input type="text" value="txb_Dj7PUPEIF5uIKjLEVrdw2t6uqTkqkHJF" readonly class="w-full bg-brand-dark border border-brand-border rounded px-3 py-2 text-xs font-mono text-slate-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Device ID (Infinix X670)</label>
+                            <input type="text" value="6a815b593005599046591d4e" readonly class="w-full bg-brand-dark border border-brand-border rounded px-3 py-2 text-xs font-mono text-slate-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Security Officer Mobile Number (Jazz / Pakistan)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="officer-phone-input" value="03055541713" placeholder="03055541713 or +923055541713" class="flex-1 bg-brand-dark border border-brand-border rounded px-3 py-2 text-xs font-mono text-cyan-300 font-bold focus:border-cyan-400 outline-none">
+                                <button onclick="saveOfficerPhone()" class="bg-slate-800 hover:bg-slate-700 text-xs text-white px-3 py-2 rounded border border-brand-border font-medium">Save</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Alert Message Template / Test Payload</label>
+                            <input type="text" id="officer-msg-input" value="[SENTINEL ITMS] Security Officer alert gateway connected to your Jazz terminal." class="w-full bg-brand-dark border border-brand-border rounded px-3 py-2 text-xs font-mono text-slate-200 focus:border-cyan-400 outline-none">
+                        </div>
+                        <div class="pt-2">
+                            <button onclick="sendTestSms()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-lg flex items-center gap-2 transition-all shadow-lg shadow-cyan-500/20">
+                                <span class="material-symbols-outlined text-sm">send</span> Send Test Webhook SMS to 03055541713
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dispatch Logs -->
+                    <div class="glass-panel p-5 rounded-xl">
+                        <h4 class="font-bold text-sm text-white mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-emerald-400">history</span> SMS Dispatch Logs
+                        </h4>
+                        <div id="sms-logs-container" class="space-y-3 text-xs max-h-80 overflow-y-auto">
+                            <!-- Dynamic SMS log rows -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Frontend Application Logic -->
+    <script src="/static/ui/app.js"></script>
+</body>
+</html>

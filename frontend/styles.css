@@ -1,0 +1,70 @@
+/* Custom UI Styles for Sentinel ITMS Command Center */
+:root {
+    --bg-dark: #0a0e17;
+    --surface-dark: #111827;
+    --surface-elevated: #1a2234;
+    --border-color: #232f48;
+    --accent-cyan: #06b6d4;
+    --accent-emerald: #10b981;
+    --accent-crimson: #ef4444;
+    --accent-amber: #f59e0b;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: #f3f4f6;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+/* Glassmorphism Panel */
+.glass-panel {
+    background: rgba(17, 24, 39, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* Glowing Status Badges */
+.glow-emerald {
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+}
+
+.glow-crimson {
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
+    animation: pulse-danger 2s infinite;
+}
+
+@keyframes pulse-danger {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.02); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #0d131f;
+}
+::-webkit-scrollbar-thumb {
+    background: #232f48;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #374151;
+}
+
+/* Monospace Plate Badges */
+.plate-badge {
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+    background: #0f172a;
+    border: 1px solid #334155;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    color: #38bdf8;
+}

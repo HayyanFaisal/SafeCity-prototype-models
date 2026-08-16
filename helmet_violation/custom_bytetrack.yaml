@@ -1,0 +1,8 @@
+# Custom ByteTrack Tracker Configuration for Helmet & Biker Tracking
+tracker_type: bytetrack # tracker type, ['bytetrack', 'botsort']
+track_high_thresh: 0.35 # threshold for the first association
+track_low_thresh: 0.10 # threshold for the second association
+new_track_thresh: 0.40 # threshold for initializing new track if unmatched
+track_buffer: 90 # keep lost tracks in memory for 90 frames (~3.6s) to prevent UID fragmentation
+match_thresh: 0.75 # matching threshold for spatial association
+fuse_score: True # fuse score flag required by Ultralytics ByteTrack
