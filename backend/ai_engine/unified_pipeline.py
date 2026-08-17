@@ -164,7 +164,7 @@ class UnifiedTrafficPipeline:
                 if (is_anpr_video or self.active_modules.get("anpr", False)) and not is_accident_video:
                     annotated, last_plates = self.anpr_engine.process_frame(annotated, conf=0.25)
                     for p in last_plates:
-                        if p["plate_text"] not in ["", "UNKNOWN", "PLATE"]:
+                        if p["plate_text"] not in ["", "UNKNOWN", "PLATE", "Scanning Plate..."] and p.get("ocr_conf", 0.0) >= 0.70:
                             db.add_anpr_read({
                                 "plate_text": p["plate_text"],
                                 "confidence": p["ocr_conf"],
