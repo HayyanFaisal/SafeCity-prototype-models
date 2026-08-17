@@ -385,14 +385,37 @@ async function uploadCustomVideo(event) {
     }
 }
 
-// Update Active AI Pipeline Modules
-async function updatePipelineModules() {
+// Active AI Pipeline Modules State
+let activeModulesState = {
+    anpr: true,
+    speed: true,
+    helmet: true,
+    accident: true
+};
+
+// Dynamic Animated AI Module Button Toggle
+async function toggleModuleButton(moduleName) {
+    if (activeModulesState.hasOwnProperty(moduleName)) {
+        activeModulesState[moduleName] = !activeModulesState[moduleName];
+    }
+    
+    const btn = document.getElementById(`btn-mod-${moduleName}`);
+    const activeClass = `active-${moduleName}`;
+    
+    if (btn) {
+        if (activeModulesState[moduleName]) {
+            btn.classList.add(activeClass);
+        } else {
+            btn.classList.remove(activeClass);
+        }
+    }
+
     const payload = {
-        anpr: document.getElementById('toggle-anpr')?.checked ?? true,
-        speed: document.getElementById('toggle-speed')?.checked ?? true,
-        helmet: document.getElementById('toggle-helmet')?.checked ?? true,
+        anpr: activeModulesState.anpr,
+        speed: activeModulesState.speed,
+        helmet: activeModulesState.helmet,
         vmmr: true,
-        accident: document.getElementById('toggle-accident')?.checked ?? true
+        accident: activeModulesState.accident
     };
 
     try {

@@ -1,5 +1,6 @@
 """
-ANPR AI Module: YOLO Plate Detector + fast-plate-ocr + CLAHE/Lanczos Enhancement
+ANPR AI Module: YOLO Plate Detector + Tracking + fast-plate-ocr + CLAHE/Lanczos Enhancement
+Maintains temporal context per plate track to eliminate duplicate OCR evaluations.
 """
 import os
 import cv2
@@ -16,7 +17,8 @@ class ANPREngine:
         self.half = HALF_PRECISION
         self.model = None
         self.ocr_recognizer = None
-        self.plate_track_cache = {} # hash/bbox -> (best_text, best_conf, crop_path)
+        # Track context cache: track_id -> dict(plate_text, ocr_conf, crop_path, locked, read_count)
+        self.track_context = {}
         self._load_models()
 
     def _load_models(self):
@@ -78,12 +80,13 @@ class ANPREngine:
             except Exception as e:
                 pass
 
-        # Fallback if crop is too small or fast_plate_ocr is unavailable
         return "UNKNOWN", 0.0
 
     def process_frame(self, frame, conf=0.25):
         """
-        Runs plate detection and OCR on a frame.
+        Runs tracked plate detection and cached OCR on a frame.
+        Maintains temporal context: once a plate has a high-confidence OCR read,
+        it locks in the text for that track ID to avoid duplicate compute and jitter.
         Returns: annotated_frame, list_of_detected_plates
         """
         detected_plates = []
@@ -92,10 +95,11 @@ class ANPREngine:
 
         annotated = frame.copy()
         try:
-            results = self.model(
+            results = self.model.track(
                 frame, 
                 conf=conf, 
                 device=self.device, 
+                persist=True,
                 verbose=False,
                 imgsz=640
             )
@@ -103,8 +107,10 @@ class ANPREngine:
             if results and len(results) > 0 and results[0].boxes is not None:
                 boxes = results[0].boxes.xyxy.cpu().numpy().astype(int)
                 confs = results[0].boxes.conf.cpu().numpy()
+                ids = results[0].boxes.id.cpu().numpy().astype(int) if results[0].boxes.id is not None else []
 
                 for i, (box, c) in enumerate(zip(boxes, confs)):
+                    track_id = int(ids[i]) if i < len(ids) else i + 1
                     x1, y1, x2, y2 = box
                     x1, y1 = max(0, x1), max(0, y1)
                     x2, y2 = min(frame.shape[1], x2), min(frame.shape[0], y2)
@@ -112,21 +118,48 @@ class ANPREngine:
                     if x2 <= x1 + 10 or y2 <= y1 + 5:
                         continue
 
-                    plate_crop = frame[y1:y2, x1:x2]
-                    plate_text, ocr_conf = self.run_ocr(plate_crop)
-
-                    if not plate_text or plate_text == "UNKNOWN":
-                        # If OCR didn't catch on small crop, check nearby cache or mark Plate
-                        plate_text = "PLATE"
-                        ocr_conf = float(c)
-
-                    # Save crop snapshot
-                    crop_filename = f"crop_plate_{int(x1)}_{int(y1)}.jpg"
+                    # Check track context cache
+                    cached = self.track_context.get(track_id)
+                    needs_ocr = True
+                    plate_text = "PLATE"
+                    ocr_conf = float(c)
+                    crop_filename = f"crop_plate_{track_id}.jpg"
                     crop_path = os.path.join(CROPS_DIR, crop_filename)
-                    if plate_crop.size > 0:
-                        cv2.imwrite(crop_path, plate_crop)
+
+                    if cached and cached.get("locked", False):
+                        # Context Locked: Re-use cached text without duplicate OCR!
+                        plate_text = cached["plate_text"]
+                        ocr_conf = cached["ocr_conf"]
+                        crop_path = cached.get("crop_path", crop_path)
+                        needs_ocr = False
+                    elif cached and cached.get("ocr_conf", 0.0) >= 0.80:
+                        # High confidence reached: Lock in!
+                        cached["locked"] = True
+                        plate_text = cached["plate_text"]
+                        ocr_conf = cached["ocr_conf"]
+                        crop_path = cached.get("crop_path", crop_path)
+                        needs_ocr = False
+
+                    if needs_ocr:
+                        plate_crop = frame[y1:y2, x1:x2]
+                        if plate_crop.size > 0:
+                            raw_text, raw_conf = self.run_ocr(plate_crop)
+                            if raw_text and raw_text != "UNKNOWN" and len(raw_text) >= 3:
+                                plate_text = raw_text
+                                ocr_conf = raw_conf
+                                cv2.imwrite(crop_path, plate_crop)
+                                
+                                is_locked = (ocr_conf >= 0.80 or (cached and cached.get("read_count", 0) >= 2))
+                                self.track_context[track_id] = {
+                                    "plate_text": plate_text,
+                                    "ocr_conf": ocr_conf,
+                                    "crop_path": crop_path,
+                                    "locked": is_locked,
+                                    "read_count": (cached.get("read_count", 0) + 1) if cached else 1
+                                }
 
                     detected_plates.append({
+                        "track_id": track_id,
                         "bbox": [int(x1), int(y1), int(x2), int(y2)],
                         "confidence": float(c),
                         "plate_text": plate_text,
@@ -134,12 +167,13 @@ class ANPREngine:
                         "crop_path": f"/static/crops/{crop_filename}"
                     })
 
-                    # Visual HUD Draw
+                    # Visual HUD Draw with Track ID & Plate Text
                     cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 230, 118), 2)
-                    label = f"{plate_text} ({ocr_conf:.0%})" if ocr_conf > 0 else plate_text
-                    cv2.rectangle(annotated, (x1, y1 - 22), (x1 + len(label) * 11, y1), (0, 230, 118), -1)
-                    cv2.putText(annotated, label, (x1 + 3, y1 - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 2)
+                    label = f"ID:{track_id} | {plate_text} ({ocr_conf:.0%})" if ocr_conf > 0 and plate_text != "PLATE" else f"ID:{track_id} | {plate_text}"
+                    cv2.rectangle(annotated, (x1, y1 - 22), (x1 + len(label) * 10, y1), (0, 230, 118), -1)
+                    cv2.putText(annotated, label, (x1 + 3, y1 - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (0, 0, 0), 2)
+
         except Exception as e:
-            print(f"[ANPR] Detection error: {e}")
+            print(f"[ANPR] Tracking error: {e}")
 
         return annotated, detected_plates

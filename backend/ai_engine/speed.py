@@ -164,7 +164,7 @@ class SpeedEstimator:
                     track.update(video_time, (raw_cx, raw_cy), self.homography_matrix)
                     speed_kmh = track.speed_kmh
 
-                    is_overspeeding = speed_kmh > self.speed_limit_kmh and speed_kmh > 4.0
+                    is_overspeeding = speed_kmh > self.speed_limit_kmh and speed_kmh > 2.5
                     
                     vehicle_data = {
                         "track_id": track_id,
@@ -180,13 +180,13 @@ class SpeedEstimator:
                     color = (0, 0, 255) if is_overspeeding else (0, 230, 118)
                     cv2.rectangle(annotated, (int(x1), int(y1)), (int(x2), int(y2)), color, 2)
                     
-                    # Speed Badge
-                    badge_text = f"ID:{track_id} | {speed_kmh:.0f} km/h"
+                    # Speed Badge with 1 Decimal Precision
+                    badge_text = f"ID:{track_id} | {speed_kmh:.1f} km/h"
                     if is_overspeeding:
-                        badge_text += f" [OVERSPEED! >{self.speed_limit_kmh:.0f}]"
+                        badge_text += f" [OVERSPEED! >{self.speed_limit_kmh:.1f}]"
                         
                     cv2.rectangle(annotated, (int(x1), int(y1) - 24), (int(x1) + len(badge_text) * 10, int(y1)), color, -1)
-                    cv2.putText(annotated, badge_text, (int(x1) + 4, int(y1) - 7), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0) if not is_overspeeding else (255, 255, 255), 2)
+                    cv2.putText(annotated, badge_text, (int(x1) + 4, int(y1) - 7), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (0, 0, 0) if not is_overspeeding else (255, 255, 255), 2)
 
                     # Draw Trajectory Tail (scaled back to current display resolution)
                     pts = [np.array([int(p[0] / scale_x), int(p[1] / scale_y)]) for p in list(track.pixel_history)[-12:]]

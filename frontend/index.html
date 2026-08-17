@@ -259,20 +259,28 @@
                         </label>
                     </div>
 
-                    <!-- AI Module Checkbox Switches -->
-                    <div class="flex items-center gap-4 text-xs font-medium">
-                        <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="checkbox" id="toggle-anpr" checked onchange="updatePipelineModules()" class="accent-cyan-400 rounded"> ANPR
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="checkbox" id="toggle-speed" checked onchange="updatePipelineModules()" class="accent-cyan-400 rounded"> Speed Radar
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="checkbox" id="toggle-helmet" checked onchange="updatePipelineModules()" class="accent-cyan-400 rounded"> Helmet
-                        </label>
-                        <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="checkbox" id="toggle-accident" checked onchange="updatePipelineModules()" class="accent-cyan-400 rounded"> Accident
-                        </label>
+                    <!-- Dynamic Animated AI Module Toggle Buttons -->
+                    <div class="flex flex-wrap items-center gap-2.5" id="ai-module-toggles">
+                        <button id="btn-mod-anpr" onclick="toggleModuleButton('anpr')" class="module-toggle-btn active-anpr flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200 cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400 indicator-dot"></span>
+                            <span class="material-symbols-outlined text-[15px]">pin</span>
+                            <span>ANPR</span>
+                        </button>
+                        <button id="btn-mod-speed" onclick="toggleModuleButton('speed')" class="module-toggle-btn active-speed flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200 cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 indicator-dot"></span>
+                            <span class="material-symbols-outlined text-[15px]">speed</span>
+                            <span>Speed Radar</span>
+                        </button>
+                        <button id="btn-mod-helmet" onclick="toggleModuleButton('helmet')" class="module-toggle-btn active-helmet flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200 cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-purple-400 indicator-dot"></span>
+                            <span class="material-symbols-outlined text-[15px]">sports_motorsports</span>
+                            <span>Helmet</span>
+                        </button>
+                        <button id="btn-mod-accident" onclick="toggleModuleButton('accident')" class="module-toggle-btn active-accident flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-200 cursor-pointer">
+                            <span class="w-2 h-2 rounded-full bg-rose-400 indicator-dot"></span>
+                            <span class="material-symbols-outlined text-[15px]">emergency</span>
+                            <span>Accident</span>
+                        </button>
                     </div>
                 </div>
 
@@ -361,7 +369,7 @@
                             <p class="text-xs text-slate-300 mt-1">Adjust corridor speed threshold. AI engine updates overspeed flags in real-time.</p>
                         </div>
                         <div class="flex items-center gap-4">
-                            <input type="range" id="speed-limit-slider" min="20" max="120" step="5" value="50" oninput="adjustSpeedLimit(this.value)" class="w-48 md:w-64 accent-amber-400 cursor-pointer">
+                            <input type="range" id="speed-limit-slider" min="5" max="120" step="1" value="50" oninput="adjustSpeedLimit(this.value)" class="w-48 md:w-64 accent-amber-400 cursor-pointer">
                             <div class="bg-brand-dark px-4 py-2 rounded-lg border border-brand-border font-mono font-extrabold text-xl text-amber-400">
                                 <span id="speed-limit-val">50</span> <span class="text-xs text-slate-400">KM/H</span>
                             </div>

@@ -68,3 +68,76 @@ body {
     font-weight: 700;
     color: #38bdf8;
 }
+
+/* Animated Dynamic Module Toggle Buttons */
+.module-toggle-btn {
+    background: rgba(15, 23, 42, 0.7);
+    border-color: #1e293b;
+    color: #64748b;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    user-select: none;
+}
+
+.module-toggle-btn:hover {
+    transform: translateY(-1.5px);
+    background: rgba(30, 41, 59, 0.9);
+}
+
+.module-toggle-btn .indicator-dot {
+    transition: all 0.25s ease;
+    opacity: 0.3;
+    transform: scale(0.7);
+}
+
+/* Active State: ANPR */
+.module-toggle-btn.active-anpr {
+    background: rgba(6, 182, 212, 0.16);
+    border-color: rgba(6, 182, 212, 0.6);
+    color: #22d3ee;
+    box-shadow: 0 0 16px rgba(6, 182, 212, 0.35);
+}
+.module-toggle-btn.active-anpr .indicator-dot {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 8px #22d3ee;
+}
+
+/* Active State: Speed Radar */
+.module-toggle-btn.active-speed {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.6);
+    color: #fbbf24;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+}
+.module-toggle-btn.active-speed .indicator-dot {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 8px #fbbf24;
+}
+
+/* Active State: Helmet */
+.module-toggle-btn.active-helmet {
+    background: rgba(168, 85, 247, 0.16);
+    border-color: rgba(168, 85, 247, 0.6);
+    color: #c084fc;
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+}
+.module-toggle-btn.active-helmet .indicator-dot {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 8px #c084fc;
+}
+
+/* Active State: Accident */
+.module-toggle-btn.active-accident {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(244, 63, 94, 0.6);
+    color: #fb7185;
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
+}
+.module-toggle-btn.active-accident .indicator-dot {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 8px #fb7185;
+}
