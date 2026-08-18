@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SENTINEL - Speed Estimation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "secondary-fixed": "#eedcff",
+                        "inverse-on-surface": "#213243",
+                        "tertiary-fixed": "#a1efff",
+                        "on-primary-fixed-variant": "#004397",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#d0acff",
+                        "on-surface": "#d3e4fb",
+                        "error": "#ffb4ab",
+                        "on-secondary": "#450086",
+                        "primary-fixed": "#d8e2ff",
+                        "on-secondary-fixed": "#290055",
+                        "on-tertiary-container": "#002f36",
+                        "surface-container-high": "#1b2b3c",
+                        "outline-variant": "#424753",
+                        "secondary-fixed-dim": "#d8b9ff",
+                        "secondary": "#d8b9ff",
+                        "tertiary": "#44d8f1",
+                        "surface-container-lowest": "#000f1f",
+                        "surface-bright": "#2a3b4c",
+                        "inverse-surface": "#d3e4fb",
+                        "tertiary-fixed-dim": "#44d8f1",
+                        "on-primary-fixed": "#001a43",
+                        "on-tertiary-fixed-variant": "#004e59",
+                        "on-background": "#d3e4fb",
+                        "surface-dim": "#031425",
+                        "surface": "#031425",
+                        "on-tertiary": "#00363e",
+                        "primary-fixed-dim": "#aec6ff",
+                        "tertiary-container": "#009fb4",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-container": "#508eff",
+                        "on-tertiary-fixed": "#001f25",
+                        "on-primary": "#002e6b",
+                        "inverse-primary": "#0059c5",
+                        "secondary-container": "#6904c5",
+                        "surface-container-highest": "#263648",
+                        "primary": "#aec6ff",
+                        "surface-container-low": "#0b1d2d",
+                        "on-primary-container": "#00275e",
+                        "on-secondary-fixed-variant": "#6300bb",
+                        "surface-tint": "#aec6ff",
+                        "on-error": "#690005",
+                        "background": "#031425",
+                        "outline": "#8c909f",
+                        "surface-container": "#0f2131",
+                        "surface-variant": "#263648",
+                        "on-error-container": "#ffdad6"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "stack_sm": "8px",
+                        "card_padding": "20px",
+                        "data_row_height": "36px",
+                        "container_margin": "24px",
+                        "stack_lg": "24px",
+                        "stack_md": "16px",
+                        "gutter": "16px",
+                        "sidebar_width": "260px"
+                    },
+                    fontFamily: {
+                        "title-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "ocr-large": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "ocr-data": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "data-table": ["Inter"]
+                    },
+                    fontSize: {
+                        "title-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+                        "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+                        "ocr-large": ["16px", { lineHeight: "20px", letterSpacing: "0.02em", fontWeight: "600" }],
+                        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "ocr-data": ["12px", { lineHeight: "16px", fontWeight: "500" }],
+                        "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+                        "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "data-table": ["13px", { lineHeight: "18px", fontWeight: "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #070a0f; color: #d3e4fb; }
+        .glass-panel {
+            background-color: #111622;
+            border: 1px solid rgba(79, 141, 255, 0.15);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .ai-border {
+            border: 1px solid rgba(79, 141, 255, 0.3);
+            box-shadow: 0 0 10px rgba(79, 141, 255, 0.1);
+        }
+        .nav-active {
+            background: linear-gradient(90deg, rgba(79, 141, 255, 0.1) 0%, transparent 100%);
+        }
+        .ocr-badge {
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            color: #00e676;
+        }
+        .ocr-badge-error {
+            background: rgba(255, 82, 82, 0.1);
+            border: 1px solid rgba(255, 82, 82, 0.3);
+            color: #ff5252;
+        }
+        
+        /* Custom scrollbar for tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(79, 141, 255, 0.2); 
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(79, 141, 255, 0.4); 
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex overflow-hidden selection:bg-primary selection:text-on-primary">
+<!-- SideNavBar (Hidden on Mobile) -->
+<aside class="hidden md:flex fixed left-0 top-0 h-full w-sidebar_width flex-col py-stack_lg z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-white/5 shadow-lg">
+<div class="px-container_margin mb-stack_lg flex items-center gap-3">
+<div class="w-10 h-10 rounded bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-on-primary" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">SENTINEL</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70">AI Command Center</p>
+</div>
+</div>
+<nav class="flex-1 overflow-y-auto px-3 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-body-md text-body-md">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">license</span>
+<span class="font-body-md text-body-md">ANPR</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg border-l-[3px] border-primary nav-active text-primary font-bold scale-[0.98]" href="#">
+<span class="material-symbols-outlined">speed</span>
+<span class="font-body-md text-body-md">Speed Estimation</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">warning</span>
+<span class="font-body-md text-body-md">Overspeeding</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">safety_check</span>
+<span class="font-body-md text-body-md">Helmet Violation</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">emergency</span>
+<span class="font-body-md text-body-md">Accident Detection</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">palette</span>
+<span class="font-body-md text-body-md">Vehicle Color</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="font-body-md text-body-md">Stream Manager</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</nav>
+<div class="mt-auto px-3 pt-4 border-t border-white/5 space-y-1">
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">help</span>
+<span class="font-body-md text-sm">Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">terminal</span>
+<span class="font-body-md text-sm">Logs</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-sidebar_width h-screen flex flex-col relative overflow-hidden bg-background">
+<!-- TopAppBar (Mobile Only - Simplified for focus) -->
+<header class="md:hidden flex items-center justify-between px-4 h-14 bg-surface-container-low border-b border-white/5 z-30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">security</span>
+<span class="font-title-sm text-title-sm font-bold text-primary">SENTINEL</span>
+</div>
+<button class="text-on-surface-variant"><span class="material-symbols-outlined">menu</span></button>
+</header>
+<!-- Top Header Actions (Desktop) -->
+<div class="hidden md:flex h-14 items-center justify-between px-container_margin bg-surface/80 backdrop-blur-xl border-b border-white/5 z-20">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 bg-surface-container-high px-3 py-1.5 rounded-full border border-white/5">
+<div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+<span class="font-label-caps text-label-caps text-on-surface">LIVE STREAM: CAM-04 MAIN HWY</span>
+</div>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant">
+<button class="hover:text-primary transition-colors duration-200"><span class="material-symbols-outlined">memory</span></button>
+<button class="hover:text-primary transition-colors duration-200"><span class="material-symbols-outlined">sensors</span></button>
+<button class="hover:text-primary transition-colors duration-200"><span class="material-symbols-outlined">schedule</span></button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant ml-2 overflow-hidden">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A futuristic UI placeholder image for a user profile avatar in a dark tech command center setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAF3AOhcmVWtjOLbRt9U5Hy_ubUJAQMQZ_LfXfg0jd0MDHGg8LMiwQVGFgW2uvJSTKVazxrK-dLRIShvuoH7onuxek7NM_YnYpagndrCEIZRywPgrKKQgHHGbxXCXWi8Lib8MzL3hXzBuMetCEjw7vHCL7pkcasAuLixuMpnUrcAOioQEUc5Kbos2Q7qpDtgre2w59_t72ZUl51gLEwkf4ucp6f6C6RPZ8_qgufASd8thpuH6IdFn9R"/>
+</div>
+</div>
+</div>
+<!-- Scrollable Canvas -->
+<div class="flex-1 overflow-y-auto p-4 md:p-container_margin flex flex-col gap-gutter">
+<!-- Top Section: Video & Main Analytics -->
+<div class="flex flex-col lg:flex-row gap-gutter h-auto lg:h-[60vh] min-h-[500px]">
+<!-- Left: Live Video Inference (65%) -->
+<div class="lg:w-[65%] glass-panel rounded-xl flex flex-col overflow-hidden relative group">
+<!-- Video Header Overlay -->
+<div class="absolute top-0 left-0 w-full p-4 flex justify-between items-start z-10 bg-gradient-to-b from-black/80 to-transparent">
+<div>
+<h2 class="font-title-sm text-title-sm text-white drop-shadow-md">Real-Time Inference: CAM-04</h2>
+<p class="font-ocr-data text-ocr-data text-primary-fixed-dim opacity-80">FPS: 30 | LATENCY: 12ms</p>
+</div>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-white/70 hover:text-white cursor-pointer">fullscreen</span>
+</div>
+</div>
+<!-- Video Container (Placeholder) -->
+<div class="flex-1 relative bg-black flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 bg-cover bg-center opacity-60" data-alt="A high-contrast nighttime view of a multi-lane highway from an overhead traffic camera perspective. Vehicles are moving fast, illuminated by streetlights and headlights. Overlaying the scene are glowing UI elements: bright green and red bounding boxes tracking cars, with neon trajectory lines trailing behind them indicating speed vectors. A futuristic dark mode aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBpdqMZBo81ebYeYRZ0zKIvUFCZgRQmo_Ib24eV-9l9d_1tubss6faAQG0lEU5OlrL3ESW-PvKNQMkaFwnnHJvV3rHg61UnkU4nr7mLfrogpeaLhwCp4hMHf-4N0u6RTBTRFvMqiqmASLaewyv28STeuYstKiso2ssu6Y8xnpG7HNbL5WGIBThhe4GQaVT7cDmhfBkSz_IQIx1YvEJr3I1cgcO4S1T815NXX32-VN1rPbgvxt7CVNo7')"></div>
+<!-- Simulated AI Overlays (Bounding Boxes & Trails) -->
+<div class="absolute top-[30%] left-[20%] w-24 h-16 border-2 border-green-500 rounded-sm bg-green-500/10 shadow-[0_0_15px_rgba(0,255,0,0.3)] pointer-events-none">
+<div class="absolute -top-6 left-0 bg-green-500/20 backdrop-blur-sm border border-green-500/50 px-1 py-0.5 rounded font-ocr-data text-[10px] text-green-400">ID:402 | 7.2 km/h</div>
+<!-- Trajectory -->
+<svg class="absolute top-full left-1/2 w-40 h-40 -translate-x-1/2 overflow-visible" viewbox="0 0 100 100">
+<path d="M50,0 Q60,50 80,100" fill="none" stroke="rgba(0,255,0,0.4)" stroke-dasharray="4" stroke-width="2"></path>
+</svg>
+</div>
+<div class="absolute top-[50%] left-[60%] w-32 h-20 border-2 border-red-500 rounded-sm bg-red-500/20 shadow-[0_0_20px_rgba(255,0,0,0.4)] pointer-events-none">
+<div class="absolute -top-6 left-0 bg-red-500/20 backdrop-blur-sm border border-red-500/50 px-1 py-0.5 rounded font-ocr-data text-[10px] text-red-400 font-bold animate-pulse">ID:405 | 18.4 km/h</div>
+<svg class="absolute top-full left-1/2 w-40 h-40 -translate-x-1/2 overflow-visible" viewbox="0 0 100 100">
+<path d="M50,0 Q40,50 20,100" fill="none" stroke="rgba(255,0,0,0.6)" stroke-width="3"></path>
+</svg>
+</div>
+<!-- Central Speedometer Dial Overlay -->
+<div class="absolute bottom-6 right-6 w-32 h-32 rounded-full border-4 border-surface-container-highest/80 backdrop-blur-md flex flex-col items-center justify-center p-2 shadow-2xl">
+<div class="absolute inset-0 rounded-full border-[3px] border-transparent border-t-primary border-r-primary rotate-45 opacity-50"></div>
+<span class="font-ocr-large text-ocr-large text-white font-bold leading-tight">6.2</span>
+<span class="font-label-caps text-[9px] text-on-surface-variant opacity-80">AVG KM/H</span>
+</div>
+</div>
+</div>
+<!-- Right: Analytics Panel (35%) -->
+<div class="lg:w-[35%] flex flex-col gap-gutter">
+<!-- KPI Bento Grid -->
+<div class="grid grid-cols-2 gap-3 h-[30%] min-h-[160px]">
+<div class="glass-panel rounded-lg p-3 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Avg Speed</span>
+<span class="material-symbols-outlined text-primary text-sm">speed</span>
+</div>
+<div>
+<div class="font-headline-md text-headline-md text-primary font-bold">6.2 <span class="text-sm font-normal opacity-60">km/h</span></div>
+<div class="text-[10px] text-green-400 mt-1">↓ 0.4 from last hr</div>
+</div>
+</div>
+<div class="glass-panel rounded-lg p-3 flex flex-col justify-between ai-border relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-red-500/50"></div>
+<div class="flex justify-between items-start">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Max Speed</span>
+<span class="material-symbols-outlined text-red-400 text-sm">warning</span>
+</div>
+<div>
+<div class="font-headline-md text-headline-md text-error font-bold">18.4 <span class="text-sm font-normal opacity-60">km/h</span></div>
+<div class="text-[10px] text-red-400 mt-1">ID:405 - 2m ago</div>
+</div>
+</div>
+<div class="glass-panel rounded-lg p-3 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Active Vehicles</span>
+<span class="material-symbols-outlined text-tertiary text-sm">directions_car</span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface font-bold">42</div>
+</div>
+<div class="glass-panel rounded-lg p-3 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Overspeed Events</span>
+<span class="material-symbols-outlined text-secondary text-sm">history</span>
+</div>
+<div class="font-headline-md text-headline-md text-secondary font-bold">156 <span class="text-xs font-normal text-on-surface-variant">today</span></div>
+</div>
+</div>
+<!-- Live Leaderboard -->
+<div class="glass-panel rounded-lg flex-1 flex flex-col min-h-[250px] overflow-hidden">
+<div class="p-3 border-b border-white/5 flex justify-between items-center bg-surface-container-high/50">
+<h3 class="font-title-sm text-[14px] font-semibold text-on-surface">Live Leaderboard</h3>
+<span class="font-ocr-data text-[10px] text-primary-fixed-dim bg-primary/10 px-2 py-0.5 rounded">LIMIT: 8.0 km/h</span>
+</div>
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-surface-container-low/90 backdrop-blur-sm z-10 border-b border-white/5">
+<tr>
+<th class="font-label-caps text-[10px] text-on-surface-variant p-2 pl-3">ID</th>
+<th class="font-label-caps text-[10px] text-on-surface-variant p-2">CLASS</th>
+<th class="font-label-caps text-[10px] text-on-surface-variant p-2 text-right">SPEED</th>
+<th class="font-label-caps text-[10px] text-on-surface-variant p-2 pr-3 text-right">STATUS</th>
+</tr>
+</thead>
+<tbody class="font-data-table text-data-table divide-y divide-white/5">
+<tr class="hover:bg-white/5 transition-colors group">
+<td class="p-2 pl-3 font-ocr-data text-on-surface">#405</td>
+<td class="p-2 text-on-surface-variant">Car</td>
+<td class="p-2 text-right font-ocr-data text-error font-bold">18.4</td>
+<td class="p-2 pr-3 text-right">
+<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-400 border border-red-500/30">OVERSPEED</span>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="p-2 pl-3 font-ocr-data text-on-surface">#402</td>
+<td class="p-2 text-on-surface-variant">Truck</td>
+<td class="p-2 text-right font-ocr-data text-primary">7.2</td>
+<td class="p-2 pr-3 text-right">
+<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-500/10 text-green-400 border border-green-500/20">OK</span>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="p-2 pl-3 font-ocr-data text-on-surface">#403</td>
+<td class="p-2 text-on-surface-variant">Car</td>
+<td class="p-2 text-right font-ocr-data text-primary">6.8</td>
+<td class="p-2 pr-3 text-right">
+<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-500/10 text-green-400 border border-green-500/20">OK</span>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors group">
+<td class="p-2 pl-3 font-ocr-data text-on-surface">#398</td>
+<td class="p-2 text-on-surface-variant">Motorcycle</td>
+<td class="p-2 text-right font-ocr-data text-warning text-yellow-400">9.1</td>
+<td class="p-2 pr-3 text-right">
+<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">WARN</span>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="p-2 pl-3 font-ocr-data text-on-surface">#395</td>
+<td class="p-2 text-on-surface-variant">Bus</td>
+<td class="p-2 text-right font-ocr-data text-primary">5.5</td>
+<td class="p-2 pr-3 text-right">
+<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-500/10 text-green-400 border border-green-500/20">OK</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Histogram Chart Area -->
+<div class="glass-panel rounded-lg p-3 h-[20%] min-h-[100px] flex flex-col justify-end relative">
+<span class="absolute top-2 left-3 font-label-caps text-[10px] text-on-surface-variant">Speed Distribution</span>
+<!-- Abstract Bar Chart Representation -->
+<div class="flex items-end justify-between gap-1 h-12 w-full px-2">
+<div class="w-full bg-primary/20 hover:bg-primary/40 rounded-t-sm transition-all" style="height: 10%"></div>
+<div class="w-full bg-primary/30 hover:bg-primary/50 rounded-t-sm transition-all" style="height: 20%"></div>
+<div class="w-full bg-primary/40 hover:bg-primary/60 rounded-t-sm transition-all" style="height: 45%"></div>
+<div class="w-full bg-primary/60 hover:bg-primary/80 rounded-t-sm transition-all" style="height: 80%"></div>
+<div class="w-full bg-primary/80 hover:bg-primary rounded-t-sm transition-all" style="height: 100%"></div> <!-- Peak around limit -->
+<div class="w-full bg-yellow-500/40 hover:bg-yellow-500/60 rounded-t-sm transition-all" style="height: 40%"></div>
+<div class="w-full bg-red-500/40 hover:bg-red-500/60 rounded-t-sm transition-all" style="height: 15%"></div>
+<div class="w-full bg-red-500/20 hover:bg-red-500/40 rounded-t-sm transition-all" style="height: 5%"></div>
+</div>
+<div class="flex justify-between mt-1 px-2 font-ocr-data text-[8px] text-on-surface-variant">
+<span>0</span>
+<span class="text-primary">8.0</span>
+<span>20+</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Event Log -->
+<div class="glass-panel rounded-xl flex flex-col flex-shrink-0 min-h-[250px] mb-4">
+<div class="p-4 border-b border-white/5 flex justify-between items-center bg-surface-container-high/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">list_alt</span>
+<h3 class="font-title-sm text-title-sm font-semibold text-on-surface">Overspeed Events Log</h3>
+</div>
+<button class="text-[12px] font-medium text-primary hover:text-primary-fixed transition-colors">Export CSV</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left whitespace-nowrap">
+<thead class="bg-surface-container-low/50 border-b border-white/5">
+<tr>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-3 px-4 w-16">Snapshot</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-3 px-4">Timestamp</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-3 px-4">Track ID</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-3 px-4">Class</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-3 px-4">Max Speed</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-3 px-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="font-data-table text-data-table divide-y divide-white/5">
+<tr class="hover:bg-white/5 transition-colors">
+<td class="py-2 px-4">
+<div class="w-12 h-8 bg-surface-container-highest rounded border border-white/10 overflow-hidden relative">
+<div class="absolute inset-0 bg-red-500/20 mix-blend-overlay"></div>
+<img alt="Event snapshot" class="w-full h-full object-cover" data-alt="A small, blurry thumbnail image cropped tightly on a fast-moving dark sedan on a highway at night, showing a red glowing bounding box around it. Dark technical UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuARa2qQGcQ3Wid5C70zuCUSmAaaBSKws9LY_hr4CTL-hG649c0Z0i8nKojN1KRKHnTBZlpHKglGObtk1yJ3ANSoXLoitxzyrw739bM6Uh46yweUA290XWvXg4dOZYUhK_sUDJJdlsi8RLqVDW2vqsJ-kWdmdmfLrbAxGg0JBEMKTDz12Bl4pMmBwKMpYVLNfS7UTFcvWi1gXHJn7jg_IkOFZpsl8FmJ42vEFEQ3-HqmRzWjC_v6F5CF"/>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface-variant font-ocr-data text-xs">2023-10-27 14:32:05</td>
+<td class="py-2 px-4 font-ocr-data text-on-surface">#405</td>
+<td class="py-2 px-4 text-on-surface">Car</td>
+<td class="py-2 px-4">
+<span class="ocr-badge-error px-2 py-0.5 rounded text-xs font-ocr-data font-bold">18.4 km/h</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="p-1 rounded hover:bg-white/10 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-sm">visibility</span></button>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="py-2 px-4">
+<div class="w-12 h-8 bg-surface-container-highest rounded border border-white/10 overflow-hidden relative">
+<div class="absolute inset-0 bg-red-500/20 mix-blend-overlay"></div>
+<img alt="Event snapshot" class="w-full h-full object-cover" data-alt="A small thumbnail image cropped on a speeding motorcycle at night on an empty stretch of road, marked with a red AI detection box. Tech noir aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfY7xB-spTB1CIPrV5Q3UE1N8wHiRzlZo7lZlC6d1j3pBLKuWsj5AbLPNHrmNAp04MXH_EKGiw4wx6jwQwZBlGcY04nLoK4JHuvpyiQLHsr9BtOglA-_My_sAGSiGvmT4jpcicwyereTlvvWDQ1RTsrEfliuOYOiposqxW-el5cM_bMY4ylw3OXbOuBsO4zSuFbIg4GYkqjXCD0EnAHRmTnhOjUYiM-8MhB9obtlXMbQx0XpqHdkiA"/>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface-variant font-ocr-data text-xs">2023-10-27 14:28:11</td>
+<td class="py-2 px-4 font-ocr-data text-on-surface">#381</td>
+<td class="py-2 px-4 text-on-surface">Motorcycle</td>
+<td class="py-2 px-4">
+<span class="ocr-badge-error px-2 py-0.5 rounded text-xs font-ocr-data font-bold">22.1 km/h</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="p-1 rounded hover:bg-white/10 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-sm">visibility</span></button>
+</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="py-2 px-4">
+<div class="w-12 h-8 bg-surface-container-highest rounded border border-white/10 overflow-hidden relative">
+<div class="absolute inset-0 bg-red-500/20 mix-blend-overlay"></div>
+<img alt="Event snapshot" class="w-full h-full object-cover" data-alt="A thumbnail showing a large commercial truck slightly exceeding the speed limit at night, captured by a traffic camera with a red bounding box. Dark cool tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAY4DgEHc5o0i1DWoRQpgXtkzShybFbcZlQ36WxzRK1JfAnMePHtOiPg3xke9mWphzCWMt-IY1h8MCsxMpCgiEI0AWKsP3G8MsQkTRfSsIQ647eExC1uiZD20DNyDdlwtxDT7N2FAxSXxhuG7iBOQ2_urrURVkFAdsUTvGK2Z90D1f9ynb4jPOeQTpFv3SXVBi5BDL8ChMaJMXfD_VaIurnabUXJhx3cA_WVQa00Nl5OXqqCtHmE39"/>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface-variant font-ocr-data text-xs">2023-10-27 14:15:45</td>
+<td class="py-2 px-4 font-ocr-data text-on-surface">#342</td>
+<td class="py-2 px-4 text-on-surface">Truck</td>
+<td class="py-2 px-4">
+<span class="ocr-badge-error px-2 py-0.5 rounded text-xs font-ocr-data font-bold">11.5 km/h</span>
+</td>
+<td class="py-2 px-4 text-right">
+<button class="p-1 rounded hover:bg-white/10 text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-sm">visibility</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</body></html>

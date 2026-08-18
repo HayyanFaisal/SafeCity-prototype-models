@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Stream Manager - SENTINEL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background-color: #111622;
+            border: 1px solid rgba(79, 141, 255, 0.15);
+            backdrop-filter: blur(12px);
+        }
+        
+        .glow-border-focus:focus-within {
+            border-color: #508eff;
+            box-shadow: 0 0 0 2px rgba(80, 142, 255, 0.2);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(to right, #aec6ff, #d8b9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar for dark theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #031425; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #263648; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #424753; 
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#eedcff",
+                        "inverse-on-surface": "#213243",
+                        "tertiary-fixed": "#a1efff",
+                        "on-primary-fixed-variant": "#004397",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#d0acff",
+                        "on-surface": "#d3e4fb",
+                        "error": "#ffb4ab",
+                        "on-secondary": "#450086",
+                        "primary-fixed": "#d8e2ff",
+                        "on-secondary-fixed": "#290055",
+                        "on-tertiary-container": "#002f36",
+                        "surface-container-high": "#1b2b3c",
+                        "outline-variant": "#424753",
+                        "secondary-fixed-dim": "#d8b9ff",
+                        "secondary": "#d8b9ff",
+                        "tertiary": "#44d8f1",
+                        "surface-container-lowest": "#000f1f",
+                        "surface-bright": "#2a3b4c",
+                        "inverse-surface": "#d3e4fb",
+                        "tertiary-fixed-dim": "#44d8f1",
+                        "on-primary-fixed": "#001a43",
+                        "on-tertiary-fixed-variant": "#004e59",
+                        "on-background": "#d3e4fb",
+                        "surface-dim": "#031425",
+                        "surface": "#031425",
+                        "on-tertiary": "#00363e",
+                        "primary-fixed-dim": "#aec6ff",
+                        "tertiary-container": "#009fb4",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-container": "#508eff",
+                        "on-tertiary-fixed": "#001f25",
+                        "on-primary": "#002e6b",
+                        "inverse-primary": "#0059c5",
+                        "secondary-container": "#6904c5",
+                        "surface-container-highest": "#263648",
+                        "primary": "#aec6ff",
+                        "surface-container-low": "#0b1d2d",
+                        "on-primary-container": "#00275e",
+                        "on-secondary-fixed-variant": "#6300bb",
+                        "surface-tint": "#aec6ff",
+                        "on-error": "#690005",
+                        "background": "#031425",
+                        "outline": "#8c909f",
+                        "surface-container": "#0f2131",
+                        "surface-variant": "#263648",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack_sm": "8px",
+                        "card_padding": "20px",
+                        "data_row_height": "36px",
+                        "container_margin": "24px",
+                        "stack_lg": "24px",
+                        "stack_md": "16px",
+                        "gutter": "16px",
+                        "sidebar_width": "260px"
+                    },
+                    "fontFamily": {
+                        "title-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "ocr-large": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "ocr-data": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "data-table": ["Inter"]
+                    },
+                    "fontSize": {
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "ocr-large": ["16px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "ocr-data": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "data-table": ["13px", { "lineHeight": "18px", "fontWeight": "500" }]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col md:flex-row overflow-hidden">
+<!-- TopAppBar (Mobile Only) -->
+<header class="md:hidden fixed top-0 left-0 w-full z-50 flex justify-between items-center px-container_margin bg-surface dark:bg-surface border-b border-white/5 bg-surface/80 backdrop-blur-xl h-14">
+<div class="flex items-center gap-2">
+<img class="w-8 h-8 object-contain" data-alt="High-resolution digital shield logo, deep blue and metallic silver, circuit board patterns embedded within the shield, sleek 'S' emblem, modern tech aesthetic, glowing accents, perfect for a high-end AI command center dashboard." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<span class="font-display-lg text-display-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">SENTINEL</span>
+</div>
+<div class="flex items-center gap-4 text-primary dark:text-primary">
+<span class="material-symbols-outlined hover:text-primary transition-colors duration-200 cursor-pointer">menu</span>
+</div>
+</header>
+<!-- SideNavBar (Desktop) -->
+<nav class="hidden md:flex fixed left-0 top-0 h-full w-[260px] flex-col py-stack_lg z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-white/5 shadow-lg">
+<div class="px-container_margin mb-8 flex items-center gap-3">
+<img class="w-10 h-10 object-contain" data-alt="High-resolution digital shield logo, deep blue and metallic silver, circuit board patterns embedded within the shield, sleek 'S' emblem, modern tech aesthetic, glowing accents, perfect for a high-end AI command center dashboard." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">SENTINEL</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase">AI Command Center</p>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto px-4 space-y-2">
+<!-- Navigation Items -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">license</span>
+<span>ANPR</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">speed</span>
+<span>Speed Estimation</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+<span>Overspeeding</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">safety_check</span>
+<span>Helmet Violation</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">emergency</span>
+<span>Accident Detection</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">palette</span>
+<span>Vehicle Color</span>
+</a>
+<!-- Active Item -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg border-l-[3px] border-primary bg-gradient-to-r from-primary/10 to-transparent text-primary font-bold font-body-md text-body-md active:scale-[0.98] transition-transform" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">settings_input_component</span>
+<span>Stream Manager</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+</div>
+<div class="px-4 mt-auto pt-4 border-t border-white/5">
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[18px]">help</span>
+<span>Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+<span>Logs</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 md:ml-[260px] pt-16 md:pt-0 h-screen overflow-y-auto bg-background p-container_margin">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-stack_lg gap-4">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-background tracking-tight">Stream Manager</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Configure and initialize AI modules on video sources.</p>
+</div>
+<div class="flex gap-3">
+<button class="glass-panel text-on-background font-data-table text-data-table px-6 py-2 rounded flex items-center gap-2 hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[18px]">stop_circle</span>
+                    STOP ALL
+                </button>
+<button class="bg-gradient-to-r from-[#4f8dff] to-[#a259ff] text-white font-data-table text-data-table px-6 py-2 rounded flex items-center gap-2 shadow-[0_0_15px_rgba(79,141,255,0.3)] hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+                    START SELECTED
+                </button>
+</div>
+</div>
+<!-- Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Column: Source Config & Upload -->
+<div class="lg:col-span-5 space-y-gutter">
+<!-- Source Configuration -->
+<div class="glass-panel rounded-lg p-card_padding">
+<h3 class="font-title-sm text-title-sm text-on-background mb-stack_md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">router</span>
+                        Source Configuration
+                    </h3>
+<!-- Tabs -->
+<div class="flex border-b border-white/5 mb-4">
+<button class="px-4 py-2 border-b-2 border-primary text-primary font-data-table text-data-table">Video Upload</button>
+<button class="px-4 py-2 border-b-2 border-transparent text-on-surface-variant hover:text-on-background font-data-table text-data-table">RTSP / URL</button>
+<button class="px-4 py-2 border-b-2 border-transparent text-on-surface-variant hover:text-on-background font-data-table text-data-table">Webcam</button>
+</div>
+<!-- Upload Zone -->
+<div class="border-2 border-dashed border-outline-variant bg-[#0b0f18] rounded-lg p-8 text-center hover:border-primary hover:bg-[#111622] transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[48px] text-outline-variant group-hover:text-primary mb-2">cloud_upload</span>
+<p class="font-body-md text-body-md text-on-background font-medium">Drag and drop video files here</p>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-1">Supports .mp4, .avi, .mkv (Max 5GB)</p>
+<button class="mt-4 glass-panel px-4 py-2 rounded text-primary font-data-table text-data-table text-sm">Browse Files</button>
+</div>
+</div>
+<!-- AI Module Toggles -->
+<div class="glass-panel rounded-lg p-card_padding">
+<h3 class="font-title-sm text-title-sm text-on-background mb-stack_md flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[20px]">memory</span>
+                        Active AI Modules
+                    </h3>
+<div class="space-y-3">
+<label class="flex items-center justify-between p-3 rounded bg-[#0b0f18] border border-[#161d2e] hover:border-primary/50 cursor-pointer transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">license</span>
+<span class="font-data-table text-data-table text-on-background">ANPR (License Plate)</span>
+</div>
+<input checked="" class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-3 rounded bg-[#0b0f18] border border-[#161d2e] hover:border-primary/50 cursor-pointer transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary">speed</span>
+<span class="font-data-table text-data-table text-on-background">Speed Estimation</span>
+</div>
+<input checked="" class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-3 rounded bg-[#0b0f18] border border-[#161d2e] hover:border-primary/50 cursor-pointer transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">safety_check</span>
+<span class="font-data-table text-data-table text-on-background">Helmet Detection</span>
+</div>
+<input class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-3 rounded bg-[#0b0f18] border border-[#161d2e] hover:border-primary/50 cursor-pointer transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-error">emergency</span>
+<span class="font-data-table text-data-table text-on-background">Accident Detection</span>
+</div>
+<input class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/>
+</label>
+</div>
+</div>
+</div>
+<!-- Right Column: Repository & Status -->
+<div class="lg:col-span-7 space-y-gutter">
+<!-- Pre-configured Repo Videos -->
+<div class="glass-panel rounded-lg p-card_padding h-full flex flex-col">
+<div class="flex justify-between items-center mb-stack_md">
+<h3 class="font-title-sm text-title-sm text-on-background flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">folder_special</span>
+                            Repository Files
+                        </h3>
+<div class="relative glow-border-focus rounded">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="bg-[#0b0f18] border-[#161d2e] rounded pl-8 pr-3 py-1 text-data-table font-data-table text-on-background w-48 focus:ring-0" placeholder="Search repo..." type="text"/>
+</div>
+</div>
+<div class="flex-1 overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-white/5">
+<th class="py-2 px-3 font-label-caps text-label-caps text-outline uppercase w-8">
+<input class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/>
+</th>
+<th class="py-2 px-3 font-label-caps text-label-caps text-outline uppercase">Filename</th>
+<th class="py-2 px-3 font-label-caps text-label-caps text-outline uppercase">Size</th>
+<th class="py-2 px-3 font-label-caps text-label-caps text-outline uppercase">Modules</th>
+<th class="py-2 px-3 font-label-caps text-label-caps text-outline uppercase text-right">Status</th>
+</tr>
+</thead>
+<tbody class="font-data-table text-data-table text-on-background divide-y divide-white/5">
+<tr class="h-[data_row_height] hover:bg-white/[0.02] transition-colors">
+<td class="py-2 px-3"><input checked="" class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/></td>
+<td class="py-2 px-3 font-ocr-data text-ocr-data">anpr_project/highway_cam1.mp4</td>
+<td class="py-2 px-3 text-on-surface-variant">124 MB</td>
+<td class="py-2 px-3">
+<span class="inline-block px-2 py-0.5 rounded bg-[#0b0f18] border border-[#161d2e] text-[10px] text-primary">ANPR</span>
+<span class="inline-block px-2 py-0.5 rounded bg-[#0b0f18] border border-[#161d2e] text-[10px] text-tertiary">SPEED</span>
+</td>
+<td class="py-2 px-3 text-right">
+<span class="flex items-center justify-end gap-1 text-[rgba(0,230,118,1)]">
+<span class="w-2 h-2 rounded-full bg-[rgba(0,230,118,1)] animate-pulse"></span>
+                                            Running
+                                        </span>
+</td>
+</tr>
+<tr class="h-[data_row_height] hover:bg-white/[0.02] transition-colors">
+<td class="py-2 px-3"><input class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/></td>
+<td class="py-2 px-3 font-ocr-data text-ocr-data">helmet_detect/junction_a.avi</td>
+<td class="py-2 px-3 text-on-surface-variant">45 MB</td>
+<td class="py-2 px-3">
+<span class="inline-block px-2 py-0.5 rounded bg-[#0b0f18] border border-[#161d2e] text-[10px] text-secondary">HELMET</span>
+</td>
+<td class="py-2 px-3 text-right text-on-surface-variant">Idle</td>
+</tr>
+<tr class="h-[data_row_height] hover:bg-white/[0.02] transition-colors">
+<td class="py-2 px-3"><input class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/></td>
+<td class="py-2 px-3 font-ocr-data text-ocr-data">accidents/test_set_04.mkv</td>
+<td class="py-2 px-3 text-on-surface-variant">890 MB</td>
+<td class="py-2 px-3">
+<span class="inline-block px-2 py-0.5 rounded bg-[#0b0f18] border border-[#161d2e] text-[10px] text-error">ACCIDENT</span>
+</td>
+<td class="py-2 px-3 text-right text-on-surface-variant">Idle</td>
+</tr>
+<tr class="h-[data_row_height] hover:bg-white/[0.02] transition-colors">
+<td class="py-2 px-3"><input checked="" class="w-4 h-4 rounded border-outline-variant bg-surface-container text-primary focus:ring-primary focus:ring-offset-background" type="checkbox"/></td>
+<td class="py-2 px-3 font-ocr-data text-ocr-data">city_grid/cam_north_rtsp</td>
+<td class="py-2 px-3 text-on-surface-variant">Live</td>
+<td class="py-2 px-3">
+<span class="inline-block px-2 py-0.5 rounded bg-[#0b0f18] border border-[#161d2e] text-[10px] text-primary">ANPR</span>
+</td>
+<td class="py-2 px-3 text-right">
+<span class="flex items-center justify-end gap-1 text-[rgba(0,230,118,1)]">
+<span class="w-2 h-2 rounded-full bg-[rgba(0,230,118,1)] animate-pulse"></span>
+                                            Running
+                                        </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

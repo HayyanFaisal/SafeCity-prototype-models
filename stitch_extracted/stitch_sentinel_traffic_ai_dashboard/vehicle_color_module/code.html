@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vehicle Intelligence - SENTINEL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "secondary-fixed": "#eedcff",
+                        "inverse-on-surface": "#213243",
+                        "tertiary-fixed": "#a1efff",
+                        "on-primary-fixed-variant": "#004397",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#d0acff",
+                        "on-surface": "#d3e4fb",
+                        "error": "#ffb4ab",
+                        "on-secondary": "#450086",
+                        "primary-fixed": "#d8e2ff",
+                        "on-secondary-fixed": "#290055",
+                        "on-tertiary-container": "#002f36",
+                        "surface-container-high": "#1b2b3c",
+                        "outline-variant": "#424753",
+                        "secondary-fixed-dim": "#d8b9ff",
+                        "secondary": "#d8b9ff",
+                        "tertiary": "#44d8f1",
+                        "surface-container-lowest": "#000f1f",
+                        "surface-bright": "#2a3b4c",
+                        "inverse-surface": "#d3e4fb",
+                        "tertiary-fixed-dim": "#44d8f1",
+                        "on-primary-fixed": "#001a43",
+                        "on-tertiary-fixed-variant": "#004e59",
+                        "on-background": "#d3e4fb",
+                        "surface-dim": "#031425",
+                        "surface": "#031425",
+                        "on-tertiary": "#00363e",
+                        "primary-fixed-dim": "#aec6ff",
+                        "tertiary-container": "#009fb4",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-container": "#508eff",
+                        "on-tertiary-fixed": "#001f25",
+                        "on-primary": "#002e6b",
+                        "inverse-primary": "#0059c5",
+                        "secondary-container": "#6904c5",
+                        "surface-container-highest": "#263648",
+                        "primary": "#aec6ff",
+                        "surface-container-low": "#0b1d2d",
+                        "on-primary-container": "#00275e",
+                        "on-secondary-fixed-variant": "#6300bb",
+                        "surface-tint": "#aec6ff",
+                        "on-error": "#690005",
+                        "background": "#031425",
+                        "outline": "#8c909f",
+                        "surface-container": "#0f2131",
+                        "surface-variant": "#263648",
+                        "on-error-container": "#ffdad6",
+                        "success": "#00e676",
+                        "warning": "#ffab00"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "stack_sm": "8px",
+                        "card_padding": "20px",
+                        "data_row_height": "36px",
+                        "container_margin": "24px",
+                        "stack_lg": "24px",
+                        "stack_md": "16px",
+                        "gutter": "16px",
+                        "sidebar_width": "260px"
+                    },
+                    fontFamily: {
+                        "title-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "ocr-large": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "ocr-data": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "data-table": ["Inter"]
+                    },
+                    fontSize: {
+                        "title-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }],
+                        "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+                        "ocr-large": ["16px", { lineHeight: "20px", letterSpacing: "0.02em", fontWeight: "600" }],
+                        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "ocr-data": ["12px", { lineHeight: "16px", fontWeight: "500" }],
+                        "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }],
+                        "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "data-table": ["13px", { lineHeight: "18px", fontWeight: "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #070a0f; color: #d3e4fb; }
+        .glass-panel {
+            background-color: #111622;
+            border: 1px solid rgba(79, 141, 255, 0.15);
+        }
+        .ai-glow {
+            box-shadow: 0 0 15px rgba(79, 141, 255, 0.2);
+        }
+        .ocr-badge {
+            background-color: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            color: #00e676;
+        }
+        /* Custom scrollbar for data tables */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #263648; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #424753; }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased overflow-hidden flex h-screen w-screen">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[260px] flex flex-col py-stack_lg z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-white/5 shadow-lg hidden md:flex">
+<div class="px-container_margin mb-stack_lg">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="shield">shield</span>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">SENTINEL</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70">AI Command Center</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 overflow-y-auto px-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body-md">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="license">license</span>
+<span class="font-body-md">ANPR</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="speed">speed</span>
+<span class="font-body-md">Speed Estimation</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span class="font-body-md">Overspeeding</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="safety_check">safety_check</span>
+<span class="font-body-md">Helmet Violation</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="emergency">emergency</span>
+<span class="font-body-md">Accident Detection</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md border-l-[3px] border-primary bg-gradient-to-r from-primary/10 to-transparent text-primary font-bold scale-[0.98]" href="#">
+<span class="material-symbols-outlined" data-icon="palette" style="font-variation-settings: 'FILL' 1;">palette</span>
+<span class="font-body-md">Vehicle Color</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings_input_component">settings_input_component</span>
+<span class="font-body-md">Stream Manager</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body-md">Settings</span>
+</a>
+</nav>
+<div class="mt-auto px-4 flex flex-col gap-1 border-t border-white/5 pt-4">
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-body-md">Support</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="font-body-md">Logs</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col md:ml-[260px] h-screen overflow-hidden bg-background relative z-0">
+<!-- TopAppBar (Mobile Fallback / Context Header) -->
+<header class="fixed top-0 left-0 md:left-[260px] right-0 z-30 h-14 border-b border-white/5 bg-surface/80 backdrop-blur-xl flex justify-between items-center px-container_margin">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary md:hidden" data-icon="menu">menu</span>
+<h2 class="font-title-sm text-title-sm text-primary">Vehicle Color &amp; ANPR Analysis</h2>
+<div class="hidden md:flex items-center gap-2 bg-success/10 px-2 py-1 rounded border border-success/30">
+<div class="w-2 h-2 rounded-full bg-success animate-pulse"></div>
+<span class="font-ocr-data text-ocr-data text-success">STREAM: ACTIVE (CH-04)</span>
+</div>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant">
+<span class="material-symbols-outlined hover:text-primary transition-colors cursor-pointer" data-icon="memory">memory</span>
+<span class="material-symbols-outlined hover:text-primary transition-colors cursor-pointer" data-icon="sensors">sensors</span>
+<span class="material-symbols-outlined hover:text-primary transition-colors cursor-pointer" data-icon="schedule">schedule</span>
+</div>
+</header>
+<!-- Canvas -->
+<main class="flex-1 pt-14 p-container_margin overflow-y-auto overflow-x-hidden flex flex-col gap-gutter">
+<!-- Top Section: Video & KPIs -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter h-[60vh] min-h-[400px]">
+<!-- Left: Live Inference Video (approx 60%) -->
+<div class="xl:col-span-7 glass-panel rounded-lg relative overflow-hidden flex flex-col ai-glow">
+<div class="absolute top-4 left-4 z-10 flex gap-2">
+<div class="bg-surface-container-high/80 backdrop-blur-md px-3 py-1 rounded border border-white/10 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="videocam">videocam</span>
+<span class="font-ocr-data text-ocr-data text-on-surface">Junction 42 - Northbound</span>
+</div>
+</div>
+<!-- Simulated Video Feed -->
+<div class="flex-1 w-full relative bg-surface-dim" data-alt="A high-angle traffic camera feed showing a multi-lane highway during daytime. Several cars are visible. The scene has a technical, analytical overlay style with dark muted tones and bright neon highlights representing AI analysis bounding boxes." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDbiNnXW0o0YjRgVsNpeo2EhtSgyNbnEC-60x9vKONQTF7yrB6pKqX7iGpANv0oNuqADLeXNesQ5jwXny6gHQXluZMHcCpaGK5DUQWlZF8s7d4HWk3HrQzoNSKN4DuAD71VZIxjhRLoTSb2jJ2iGqa_lIIkbmzoXJfKpAEEvbWbYKns3vzGh2iCZS9byReTVU11-Ir-DfOKtcnspGQs8efuv4awyQnvB6yDiec1BBZmOqcph5Xy-rlC')">
+<!-- AI Overlay Elements -->
+<div class="absolute inset-0 pointer-events-none">
+<!-- Bounding Box 1 -->
+<div class="absolute border-2 border-success/80 rounded" style="top: 30%; left: 45%; width: 120px; height: 90px; box-shadow: inset 0 0 10px rgba(0, 230, 118, 0.2);">
+<div class="absolute -top-7 left-0 bg-surface-container-highest/90 backdrop-blur border border-success/50 px-2 py-1 rounded-t flex flex-col whitespace-nowrap">
+<span class="font-ocr-data text-[10px] text-on-surface leading-tight"><span class="w-2 h-2 inline-block rounded-full bg-red-600 mr-1"></span>Red Toyota</span>
+<span class="font-ocr-data text-[10px] text-success leading-tight">ABC-1234 (98%)</span>
+</div>
+</div>
+<!-- Bounding Box 2 -->
+<div class="absolute border-2 border-primary/80 rounded" style="top: 50%; left: 20%; width: 150px; height: 110px;">
+<div class="absolute -top-7 left-0 bg-surface-container-highest/90 backdrop-blur border border-primary/50 px-2 py-1 rounded-t flex flex-col whitespace-nowrap">
+<span class="font-ocr-data text-[10px] text-on-surface leading-tight"><span class="w-2 h-2 inline-block rounded-full bg-gray-300 mr-1"></span>Silver Honda</span>
+<span class="font-ocr-data text-[10px] text-primary leading-tight">XYZ-9876 (95%)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Telemetry Bar -->
+<div class="h-8 border-t border-white/5 bg-surface-container-low/90 flex items-center px-4 justify-between">
+<span class="font-ocr-data text-[10px] text-on-surface-variant">model: vehicle_vmmr_final.py v2.4</span>
+<div class="flex gap-4">
+<span class="font-ocr-data text-[10px] text-primary">FPS: 30</span>
+<span class="font-ocr-data text-[10px] text-success">LATENCY: 12ms</span>
+</div>
+</div>
+</div>
+<!-- Right: Intelligence Panel (approx 40%) -->
+<div class="xl:col-span-5 flex flex-col gap-gutter">
+<!-- KPI Cards Grid -->
+<div class="grid grid-cols-2 gap-gutter">
+<div class="glass-panel rounded-lg p-4 flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-2">Vehicles Classified (1h)</span>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">1,428</span>
+<span class="text-success font-ocr-data text-[10px] flex items-center"><span class="material-symbols-outlined text-[12px]" data-icon="arrow_upward">arrow_upward</span> 12%</span>
+</div>
+</div>
+<div class="glass-panel rounded-lg p-4 flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-2">ANPR Match Rate</span>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">96.4%</span>
+<span class="text-on-surface-variant font-ocr-data text-[10px]">avg confidence</span>
+</div>
+</div>
+</div>
+<!-- Vehicle Intelligence Table -->
+<div class="flex-1 glass-panel rounded-lg flex flex-col overflow-hidden">
+<div class="px-4 py-3 border-b border-white/5 flex justify-between items-center bg-surface-container-low">
+<h3 class="font-title-sm text-[14px] text-on-surface">Recent Detections</h3>
+<button class="text-primary hover:text-inverse-primary transition-colors"><span class="material-symbols-outlined text-[18px]" data-icon="filter_list">filter_list</span></button>
+</div>
+<div class="flex-1 overflow-auto">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-surface-container-low/95 backdrop-blur z-10 border-b border-white/5">
+<tr>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-2 px-4 font-normal">Time</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-2 px-4 font-normal">Plate</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-2 px-4 font-normal">Color</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant py-2 px-4 font-normal">Make/Model</th>
+</tr>
+</thead>
+<tbody class="font-data-table text-data-table text-primary">
+<!-- Row 1 -->
+<tr class="border-b border-white/5 hover:bg-surface-container-high/50 transition-colors">
+<td class="py-2 px-4 font-ocr-data text-[11px] text-on-surface-variant">10:42:15</td>
+<td class="py-2 px-4">
+<span class="ocr-badge px-2 py-0.5 rounded text-[11px] font-ocr-large">ABC-1234</span>
+</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-red-600 border border-white/20"></div>
+<span class="text-on-surface">Red</span>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface">Toyota Camry</td>
+</tr>
+<!-- Row 2 -->
+<tr class="border-b border-white/5 hover:bg-surface-container-high/50 transition-colors">
+<td class="py-2 px-4 font-ocr-data text-[11px] text-on-surface-variant">10:42:08</td>
+<td class="py-2 px-4">
+<span class="ocr-badge px-2 py-0.5 rounded text-[11px] font-ocr-large">XYZ-9876</span>
+</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-gray-300 border border-white/20"></div>
+<span class="text-on-surface">Silver</span>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface">Honda Civic</td>
+</tr>
+<!-- Row 3 -->
+<tr class="border-b border-white/5 hover:bg-surface-container-high/50 transition-colors">
+<td class="py-2 px-4 font-ocr-data text-[11px] text-on-surface-variant">10:41:55</td>
+<td class="py-2 px-4">
+<span class="ocr-badge px-2 py-0.5 rounded text-[11px] font-ocr-large text-warning border-warning/30 bg-warning/10">DEF-5678</span>
+</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-black border border-white/20"></div>
+<span class="text-on-surface">Black</span>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface">Ford F-150</td>
+</tr>
+<!-- Row 4 -->
+<tr class="border-b border-white/5 hover:bg-surface-container-high/50 transition-colors">
+<td class="py-2 px-4 font-ocr-data text-[11px] text-on-surface-variant">10:41:30</td>
+<td class="py-2 px-4">
+<span class="ocr-badge px-2 py-0.5 rounded text-[11px] font-ocr-large">LMN-4321</span>
+</td>
+<td class="py-2 px-4">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-blue-600 border border-white/20"></div>
+<span class="text-on-surface">Blue</span>
+</div>
+</td>
+<td class="py-2 px-4 text-on-surface">Tesla Model 3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Distribution Charts -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter h-[30vh] min-h-[200px]">
+<!-- Color Distribution (Horizontal Bar) -->
+<div class="glass-panel rounded-lg p-4 flex flex-col">
+<h3 class="font-title-sm text-[14px] text-on-surface mb-4">Color Distribution (Today)</h3>
+<div class="flex-1 flex flex-col justify-around">
+<!-- Bar 1 -->
+<div class="flex items-center gap-3">
+<span class="font-body-md text-[12px] text-on-surface-variant w-12 text-right">White</span>
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gray-100 w-[35%] rounded-full shadow-[0_0_8px_rgba(255,255,255,0.5)]"></div>
+</div>
+<span class="font-ocr-data text-[10px] text-primary w-8">35%</span>
+</div>
+<!-- Bar 2 -->
+<div class="flex items-center gap-3">
+<span class="font-body-md text-[12px] text-on-surface-variant w-12 text-right">Black</span>
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gray-800 w-[25%] rounded-full"></div>
+</div>
+<span class="font-ocr-data text-[10px] text-primary w-8">25%</span>
+</div>
+<!-- Bar 3 -->
+<div class="flex items-center gap-3">
+<span class="font-body-md text-[12px] text-on-surface-variant w-12 text-right">Silver</span>
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gray-400 w-[20%] rounded-full"></div>
+</div>
+<span class="font-ocr-data text-[10px] text-primary w-8">20%</span>
+</div>
+<!-- Bar 4 -->
+<div class="flex items-center gap-3">
+<span class="font-body-md text-[12px] text-on-surface-variant w-12 text-right">Red</span>
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-red-600 w-[12%] rounded-full shadow-[0_0_8px_rgba(220,38,38,0.5)]"></div>
+</div>
+<span class="font-ocr-data text-[10px] text-primary w-8">12%</span>
+</div>
+<!-- Bar 5 -->
+<div class="flex items-center gap-3">
+<span class="font-body-md text-[12px] text-on-surface-variant w-12 text-right">Blue</span>
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-blue-600 w-[8%] rounded-full shadow-[0_0_8px_rgba(37,99,235,0.5)]"></div>
+</div>
+<span class="font-ocr-data text-[10px] text-primary w-8">8%</span>
+</div>
+</div>
+</div>
+<!-- Brand Distribution (Placeholder for Donut) -->
+<div class="glass-panel rounded-lg p-4 flex flex-col relative overflow-hidden">
+<h3 class="font-title-sm text-[14px] text-on-surface mb-2">Brand Distribution (Today)</h3>
+<div class="flex-1 flex items-center justify-center relative">
+<!-- Abstract CSS Donut Representation -->
+<div class="w-32 h-32 rounded-full border-[16px] border-surface-container-highest relative">
+<!-- SVG would go here in reality, using CSS borders for approximation in this pure HTML setup -->
+<div class="absolute inset-[-16px] rounded-full border-[16px] border-primary" style="clip-path: polygon(50% 50%, 100% 0, 100% 100%, 50% 100%); transform: rotate(45deg);"></div>
+<div class="absolute inset-[-16px] rounded-full border-[16px] border-tertiary" style="clip-path: polygon(50% 50%, 0 0, 100% 0); transform: rotate(0deg);"></div>
+<div class="absolute inset-0 flex flex-col items-center justify-center bg-surface-container-low rounded-full m-[-2px]">
+<span class="font-display-lg text-[20px] text-on-surface">Top 5</span>
+</div>
+</div>
+<!-- Legend -->
+<div class="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded bg-primary"></div>
+<span class="font-body-md text-[12px] text-on-surface-variant">Toyota (35%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded bg-tertiary"></div>
+<span class="font-body-md text-[12px] text-on-surface-variant">Honda (25%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded bg-secondary"></div>
+<span class="font-body-md text-[12px] text-on-surface-variant">Ford (15%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded bg-outline"></div>
+<span class="font-body-md text-[12px] text-on-surface-variant">Other (25%)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

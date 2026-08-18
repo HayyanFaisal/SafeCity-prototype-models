@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SENTINEL Command Center - Overspeeding + ANPR</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#00275e",
+                        "primary-fixed": "#d8e2ff",
+                        "surface-variant": "#263648",
+                        "secondary": "#d8b9ff",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#1b2b3c",
+                        "secondary-container": "#6904c5",
+                        "primary": "#aec6ff",
+                        "on-secondary-container": "#d0acff",
+                        "tertiary-container": "#009fb4",
+                        "surface-container-highest": "#263648",
+                        "on-background": "#d3e4fb",
+                        "tertiary": "#44d8f1",
+                        "inverse-on-surface": "#213243",
+                        "tertiary-fixed-dim": "#44d8f1",
+                        "on-surface": "#d3e4fb",
+                        "on-secondary-fixed-variant": "#6300bb",
+                        "surface-container-low": "#0b1d2d",
+                        "on-primary-fixed-variant": "#004397",
+                        "secondary-fixed-dim": "#d8b9ff",
+                        "tertiary-fixed": "#a1efff",
+                        "surface": "#031425",
+                        "on-surface-variant": "#c2c6d6",
+                        "on-error": "#690005",
+                        "surface-container-lowest": "#000f1f",
+                        "on-secondary-fixed": "#290055",
+                        "inverse-primary": "#0059c5",
+                        "on-primary-fixed": "#001a43",
+                        "surface-bright": "#2a3b4c",
+                        "on-tertiary": "#00363e",
+                        "on-primary": "#002e6b",
+                        "background": "#031425",
+                        "on-error-container": "#ffdad6",
+                        "outline-variant": "#424753",
+                        "primary-container": "#508eff",
+                        "surface-tint": "#aec6ff",
+                        "inverse-surface": "#d3e4fb",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed": "#001f25",
+                        "secondary-fixed": "#eedcff",
+                        "on-tertiary-fixed-variant": "#004e59",
+                        "surface-dim": "#031425",
+                        "on-tertiary-container": "#002f36",
+                        "on-secondary": "#450086",
+                        "outline": "#8c909f",
+                        "surface-container": "#0f2131",
+                        "primary-fixed-dim": "#aec6ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack_lg": "24px",
+                        "stack_md": "16px",
+                        "container_margin": "24px",
+                        "sidebar_width": "260px",
+                        "data_row_height": "36px",
+                        "gutter": "16px",
+                        "card_padding": "20px",
+                        "stack_sm": "8px"
+                    },
+                    "fontFamily": {
+                        "ocr-data": ["JetBrains Mono"],
+                        "ocr-large": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "data-table": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "title-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "ocr-data": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "ocr-large": ["16px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "data-table": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Base Styles & Custom Utilities */
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-surface');
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Glassmorphism Classes based on Brand Guidelines */
+        .glass-panel {
+            background-color: theme('colors.surface-container-high');
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(79, 141, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-glow-border {
+            border: 1px solid rgba(79, 141, 255, 0.15);
+        }
+
+        /* OCR Badge Specific Style from Guidelines */
+        .ocr-badge-success {
+            background-color: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            color: #00e676; /* Standard success green not in theme */
+        }
+        
+        .ocr-badge-error {
+            background-color: rgba(255, 82, 82, 0.1);
+            border: 1px solid rgba(255, 82, 82, 0.3);
+            color: #ff5252;
+        }
+
+        /* Custom Scrollbar for tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.surface-variant');
+            border-radius: theme('borderRadius.full');
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.outline-variant');
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+<!-- SIDE NAVIGATION (Generated from JSON) -->
+<!-- Active Intent: Overspeeding (Index 3) -->
+<nav class="fixed left-0 top-0 h-full w-[260px] flex flex-col py-stack_lg z-40 bg-surface-container-low border-r border-white/5 shadow-lg hidden md:flex">
+<!-- Header -->
+<div class="px-container_margin mb-stack_lg flex items-center gap-stack_sm">
+<div class="w-8 h-8 rounded bg-gradient-to-r from-[#4f8dff] to-[#a259ff] flex items-center justify-center shadow-[0_0_15px_rgba(79,141,255,0.4)]">
+<span class="material-symbols-outlined text-white text-[18px]">security</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight leading-none">SENTINEL</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70 mt-1">AI Command Center</p>
+</div>
+</div>
+<!-- Main Navigation Links -->
+<div class="flex flex-col flex-1 gap-1 px-3">
+<!-- 0: Overview -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">dashboard</span>
+<span class="font-body-md text-body-md">Overview</span>
+</a>
+<!-- 1: ANPR -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">license</span>
+<span class="font-body-md text-body-md">ANPR</span>
+</a>
+<!-- 2: Speed Estimation -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">speed</span>
+<span class="font-body-md text-body-md">Speed Estimation</span>
+</a>
+<!-- 3: Overspeeding (ACTIVE) -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg border-l-[3px] border-primary bg-gradient-to-r from-primary/10 to-transparent text-primary font-bold scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="font-body-md text-body-md">Overspeeding</span>
+</a>
+<!-- 4: Helmet Violation -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">safety_check</span>
+<span class="font-body-md text-body-md">Helmet Violation</span>
+</a>
+<!-- 5: Accident Detection -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">emergency</span>
+<span class="font-body-md text-body-md">Accident Detection</span>
+</a>
+<!-- 6: Vehicle Color -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">palette</span>
+<span class="font-body-md text-body-md">Vehicle Color</span>
+</a>
+<!-- 7: Stream Manager -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">settings_input_component</span>
+<span class="font-body-md text-body-md">Stream Manager</span>
+</a>
+<!-- 8: Settings -->
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group mt-auto" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</div>
+<!-- Footer -->
+<div class="px-3 mt-4 pt-4 border-t border-white/5 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">help</span>
+<span class="font-body-md text-body-md">Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">terminal</span>
+<span class="font-body-md text-body-md">Logs</span>
+</a>
+</div>
+</nav>
+<!-- MAIN CANVAS -->
+<main class="flex-1 md:ml-[260px] p-container_margin flex flex-col gap-stack_lg overflow-x-hidden">
+<!-- Header Context -->
+<header class="flex items-center justify-between pb-2 border-b border-white/5">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Overspeeding + ANPR Analytics</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Live integrated view of speed violations and license plate recognition.</p>
+</div>
+<div class="flex items-center gap-stack_sm">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[rgba(0,230,118,0.1)] border border-[rgba(0,230,118,0.3)]">
+<div class="w-2 h-2 rounded-full bg-[#00e676] animate-pulse"></div>
+<span class="font-ocr-data text-ocr-data text-[#00e676]">STREAM ACTIVE</span>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg glass-panel hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-primary">download</span>
+</button>
+</div>
+</header>
+<!-- Top KPI Bar -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- KPI 1 -->
+<div class="glass-panel rounded-xl p-card_padding flex flex-col justify-between h-[100px] relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Overspeeding Vehicles</span>
+<span class="material-symbols-outlined text-error/80 text-[20px]">speed</span>
+</div>
+<div class="flex items-baseline gap-2 z-10">
+<span class="font-display-lg text-display-lg text-on-surface font-bold">1,284</span>
+<span class="font-body-md text-body-md text-error flex items-center"><span class="material-symbols-outlined text-[14px]">arrow_upward</span> 12%</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="glass-panel rounded-xl p-card_padding flex flex-col justify-between h-[100px] relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Plates Successfully Read</span>
+<span class="material-symbols-outlined text-primary/80 text-[20px]">document_scanner</span>
+</div>
+<div class="flex items-baseline gap-2 z-10">
+<span class="font-display-lg text-display-lg text-on-surface font-bold">45,920</span>
+<span class="font-body-md text-body-md text-[#00e676] flex items-center"><span class="material-symbols-outlined text-[14px]">check</span> 98.4%</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="glass-panel rounded-xl p-card_padding flex flex-col justify-between h-[100px] relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Peak Speed Recorded</span>
+<span class="material-symbols-outlined text-secondary/80 text-[20px]">bolt</span>
+</div>
+<div class="flex items-baseline gap-2 z-10">
+<span class="font-display-lg text-display-lg text-error font-bold">164</span>
+<span class="font-ocr-data text-ocr-data text-on-surface-variant">km/h</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="glass-panel rounded-xl p-card_padding flex flex-col justify-between h-[100px] relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="flex justify-between items-start z-10">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Active Violations</span>
+<span class="material-symbols-outlined text-error/80 text-[20px] animate-pulse">warning</span>
+</div>
+<div class="flex items-baseline gap-2 z-10">
+<span class="font-display-lg text-display-lg text-on-surface font-bold">12</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Live</span>
+</div>
+</div>
+</section>
+<!-- Main Split View -->
+<section class="flex flex-col gap-stack_lg">
+<!-- Top 60%: Live Inference Video Player -->
+<div class="glass-panel rounded-xl overflow-hidden flex flex-col relative" style="height: 55vh; min-height: 400px;">
+<!-- Video Header -->
+<div class="absolute top-0 left-0 w-full h-12 bg-gradient-to-b from-black/80 to-transparent z-20 flex items-center justify-between px-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-white/80 text-[18px]">videocam</span>
+<span class="font-ocr-data text-ocr-data text-white/90">CAM-042 (Highway M4 - Northbound)</span>
+</div>
+<div class="flex items-center gap-4 font-ocr-data text-ocr-data text-white/70 text-[10px]">
+<span>FPS: 29.97</span>
+<span>RES: 1920x1080</span>
+<span>LATENCY: 42ms</span>
+</div>
+</div>
+<!-- Video Canvas (Simulated with image placeholder and overlays) -->
+<div class="flex-1 relative bg-black w-full h-full">
+<!-- Base Video Frame -->
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A high-contrast, night-vision style traffic camera feed overlooking a multi-lane highway. The lighting is moody, relying on streetlamps and car headlights, creating a high-tech surveillance aesthetic. Cars are moving swiftly, casting long shadows. The color palette is dominated by deep blacks, dark blues, and sharp accents of white and yellow from headlights. The image must feel like a real-time, high-fidelity AI inference source feed." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBacG9EjZMOp-6LiMO94JokEoUhA62ZYPFBU4jazPW-6Ywpl39lJTs7OnoajPFnIibegPLp1El17JuK6vKDtEmzVhy17K-FO7qNOWfG4I6YFTjp3YKOoy94-MHIdQhf4pBrFoCg-iDl0A00y5E6D9trQEfTfRtzkdEUzmrUfsUF_yDNznjJ7Zuab8thuN8n4BCGQxrd19O0zJVCS3EmRPUsKAdw9AGfhkF7esYlhz3DaYP3jZPI6FZk')"></div>
+<!-- Overlay: Non-Violator (Green) -->
+<div class="absolute border-2 border-[#00e676]/60 bg-[#00e676]/10 rounded-sm" style="top: 40%; left: 25%; width: 15%; height: 20%;">
+<div class="absolute -top-6 left-0 flex flex-col gap-1">
+<span class="font-ocr-data text-ocr-data text-[10px] ocr-badge-success px-1 rounded-sm whitespace-nowrap">ABC-1234</span>
+<span class="font-ocr-data text-ocr-data text-[10px] text-white bg-black/60 px-1 rounded-sm whitespace-nowrap">75 km/h</span>
+</div>
+</div>
+<!-- Overlay: Violator (Red) -->
+<div class="absolute border-2 border-[#ff5252]/80 bg-[#ff5252]/20 rounded-sm shadow-[0_0_15px_rgba(255,82,82,0.4)]" style="top: 55%; left: 60%; width: 18%; height: 25%;">
+<div class="absolute -top-10 left-0 flex flex-col gap-1">
+<span class="font-ocr-data text-ocr-data text-[11px] ocr-badge-error px-1.5 py-0.5 rounded-sm whitespace-nowrap font-bold">XYZ-9876</span>
+<span class="font-ocr-data text-ocr-data text-[11px] text-white bg-error/90 px-1.5 py-0.5 rounded-sm whitespace-nowrap font-bold">112 km/h (LIMIT: 80)</span>
+</div>
+</div>
+<!-- Analytics Grid Overlay -->
+<div class="absolute inset-0 pointer-events-none opacity-20" style="background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 50px 50px;"></div>
+</div>
+</div>
+<!-- Bottom 40%: Violation Evidence Table -->
+<div class="glass-panel rounded-xl overflow-hidden flex flex-col">
+<div class="p-4 border-b border-white/5 flex justify-between items-center bg-surface-container-low/50">
+<h3 class="font-title-sm text-title-sm text-on-surface">Violation Evidence</h3>
+<div class="flex gap-2">
+<input class="bg-surface-container border border-outline-variant rounded-md px-3 py-1 text-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary w-48 font-ocr-data" placeholder="Search plates..." type="text"/>
+<button class="px-3 py-1 rounded-md border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-body-md text-body-md">Filter</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse whitespace-nowrap">
+<thead>
+<tr class="border-b border-white/5 bg-surface-container-highest/30">
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3 w-12">#</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3">Timestamp</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3">Vehicle Crop</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3">Plate Crop</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3">Plate Text</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3">Class</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3">Speed</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3">Limit</th>
+<th class="font-label-caps text-label-caps text-on-surface-variant px-4 py-3">Overspeed By</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5">
+<!-- Row 1: Severe Violation -->
+<tr class="h-[data_row_height] hover:bg-surface-container-highest/20 transition-colors group cursor-pointer">
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface-variant">01</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface">2023-10-27 14:32:01.442</td>
+<td class="px-4 py-2">
+<div class="w-16 h-8 rounded border border-white/10 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A tight, cropped close-up of a dark sedan speeding. High contrast, slightly motion-blurred to convey speed, illuminated by stark artificial light. The visual style is purely technical surveillance data." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeJgrblvw89aVyQXNO3lxV_Vl-o0lj6SGeolGvz8QSUM1r3ml4EZ0eNr-2F-jjBC2n-o6Ihrz6przQRRL_HF9uk5Y1hzB6zfNxj9aVskVykSLfy1f3cvgZKUuHsguaYRDHuB1dg19boPMaMmdaW8yj-tiHADtRH5wYOKm9Ym6s1JTvoIsbwtMl32aUhMq6FGSCOno9Y-hF8yQ9tz55e-XVz48nKdWEpYkhvFjCJMQ0oZPFO4q6Jm_q"/>
+</div>
+</td>
+<td class="px-4 py-2">
+<div class="w-16 h-6 rounded border border-white/10 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A macro, extremely tight crop of a glowing license plate reading 'XYZ-9876' in low light. The image must look like a raw, unprocessed sensor capture from an ANPR camera." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfS1LH1nzhuNWdveWbvQmJSaEHFekA93ESjfVbV8hDqkJrYvFhdHXwnzSG3rsehyy539PPRVotureXf8dOFkiwF9UmGVWdiBdcK2O7zNEdpo3nykcvgDM4_dDSSUawWkNh11oypPNTokcysUuL-wMa8z523Yy49X5Z3HRs012n5kf43LVieIb1O6h2eHPEah-VcRRibO-qZE02WHZaLSUVXzgpX0yWFMnRTei8f0gql0i4ZFgFTT8g"/>
+</div>
+</td>
+<td class="px-4 py-2">
+<span class="font-ocr-large text-ocr-large text-on-surface bg-surface-container-highest px-2 py-1 rounded border border-outline-variant">XYZ-9876</span>
+</td>
+<td class="px-4 py-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/10 text-secondary border border-secondary/20">Car</span>
+</td>
+<td class="px-4 py-2 font-ocr-large text-ocr-large text-error font-bold tracking-tight">112.4</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface-variant">80.0</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-error">+32.4 km/h</td>
+</tr>
+<!-- Row 2: Minor Violation -->
+<tr class="h-[data_row_height] hover:bg-surface-container-highest/20 transition-colors group cursor-pointer">
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface-variant">02</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface">2023-10-27 14:31:45.109</td>
+<td class="px-4 py-2">
+<div class="w-16 h-8 rounded border border-white/10 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A tight crop of a motorcycle rider on a highway at night. The image is a technical, low-light surveillance snapshot with clear details of the vehicle shape." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrw9p-rCOuKQ11K9wOdatk29rHc7NJgrYIJYAHDXGaG87WfyE4QcsQUcaAreNFCswLAOtrULMK2hQU-X5uaO2H-Uy65UaI3X0SzYbZdxkQi4tN_zKcAFeTDRwUrLVegO0OB4MaaU14tTdoCvqzYpyPkw9jK6uzVomH5MEW5hxopaqMawgGOeKJXxjveWND3GvX6yeF2aIt746_ao_pmJ5puZm6KPWDvxvKdWq72f-dErByvNaIvpsy"/>
+</div>
+</td>
+<td class="px-4 py-2">
+<div class="w-16 h-6 rounded border border-white/10 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A macro crop of a motorcycle license plate reading 'MOTO-1'. Greyscale, high contrast ANPR raw data capture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJ03JHoS1vIFl3T99fOrnPOrVhoDjZ2Ds864Q1uNms3UWnnsc_yrlYvxtaGqknJswiHAtZfYoFuIdzUgnpBX4JD95KgGjGHOcxv_-WaS8i-tpizyPAmOIC9Pu8ngQfJrAT6ct66hmRkARdU-NLIi24tq1APxMoPbaziEUTfo5p-LE8mWZN0NyZiIn8QOLaP05Jap8b9KHog7IjOWUMdyGvJ3VNx6_wv4YP2wOaVrnPGxU5oDHjZmCX"/>
+</div>
+</td>
+<td class="px-4 py-2">
+<span class="font-ocr-large text-ocr-large text-on-surface bg-surface-container-highest px-2 py-1 rounded border border-outline-variant">MOTO-1</span>
+</td>
+<td class="px-4 py-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-tertiary/10 text-tertiary border border-tertiary/20">Motorcycle</span>
+</td>
+<td class="px-4 py-2 font-ocr-large text-ocr-large text-warning text-[#ffb300] font-bold tracking-tight">91.2</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface-variant">80.0</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-[#ffb300]">+11.2 km/h</td>
+</tr>
+<!-- Row 3: Normal Speed (Just for context, usually filtered out, but good for table fullness) -->
+<tr class="h-[data_row_height] hover:bg-surface-container-highest/20 transition-colors group cursor-pointer opacity-60">
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface-variant">03</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface">2023-10-27 14:31:12.880</td>
+<td class="px-4 py-2">
+<div class="w-16 h-8 rounded border border-white/10 overflow-hidden bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-outline text-[16px]">directions_car</span>
+</div>
+</td>
+<td class="px-4 py-2">
+<div class="w-16 h-6 rounded border border-white/10 overflow-hidden bg-surface-container flex items-center justify-center">
+<span class="font-ocr-data text-[8px] text-outline">NO CROP</span>
+</div>
+</td>
+<td class="px-4 py-2">
+<span class="font-ocr-large text-ocr-large text-on-surface bg-surface-container-highest px-2 py-1 rounded border border-outline-variant">ABC-1234</span>
+</td>
+<td class="px-4 py-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-secondary/10 text-secondary border border-secondary/20">Car</span>
+</td>
+<td class="px-4 py-2 font-ocr-large text-ocr-large text-[#00e676] font-bold tracking-tight">75.0</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface-variant">80.0</td>
+<td class="px-4 py-2 font-ocr-data text-ocr-data text-on-surface-variant">-5.0 km/h</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-3 border-t border-white/5 flex justify-between items-center bg-surface-container-low/30">
+<span class="font-body-md text-body-md text-on-surface-variant text-sm">Showing 1-3 of 1,284 violations</span>
+<div class="flex gap-1">
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+<button class="w-8 h-8 rounded flex items-center justify-center hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+</div>
+</div>
+</div>
+</section>
+</main>
+</body></html>

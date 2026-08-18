@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SENTINEL - Helmet Violation + ANPR Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#eedcff",
+                        "inverse-on-surface": "#213243",
+                        "tertiary-fixed": "#a1efff",
+                        "on-primary-fixed-variant": "#004397",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#d0acff",
+                        "on-surface": "#d3e4fb",
+                        "error": "#ffb4ab",
+                        "on-secondary": "#450086",
+                        "primary-fixed": "#d8e2ff",
+                        "on-secondary-fixed": "#290055",
+                        "on-tertiary-container": "#002f36",
+                        "surface-container-high": "#1b2b3c",
+                        "outline-variant": "#424753",
+                        "secondary-fixed-dim": "#d8b9ff",
+                        "secondary": "#d8b9ff",
+                        "tertiary": "#44d8f1",
+                        "surface-container-lowest": "#000f1f",
+                        "surface-bright": "#2a3b4c",
+                        "inverse-surface": "#d3e4fb",
+                        "tertiary-fixed-dim": "#44d8f1",
+                        "on-primary-fixed": "#001a43",
+                        "on-tertiary-fixed-variant": "#004e59",
+                        "on-background": "#d3e4fb",
+                        "surface-dim": "#031425",
+                        "surface": "#031425",
+                        "on-tertiary": "#00363e",
+                        "primary-fixed-dim": "#aec6ff",
+                        "tertiary-container": "#009fb4",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-container": "#508eff",
+                        "on-tertiary-fixed": "#001f25",
+                        "on-primary": "#002e6b",
+                        "inverse-primary": "#0059c5",
+                        "secondary-container": "#6904c5",
+                        "surface-container-highest": "#263648",
+                        "primary": "#aec6ff",
+                        "surface-container-low": "#0b1d2d",
+                        "on-primary-container": "#00275e",
+                        "on-secondary-fixed-variant": "#6300bb",
+                        "surface-tint": "#aec6ff",
+                        "on-error": "#690005",
+                        "background": "#031425",
+                        "outline": "#8c909f",
+                        "surface-container": "#0f2131",
+                        "surface-variant": "#263648",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack_sm": "8px",
+                        "card_padding": "20px",
+                        "data_row_height": "36px",
+                        "container_margin": "24px",
+                        "stack_lg": "24px",
+                        "stack_md": "16px",
+                        "gutter": "16px",
+                        "sidebar_width": "260px"
+                    },
+                    "fontFamily": {
+                        "title-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "ocr-large": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "ocr-data": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "data-table": ["Inter"]
+                    },
+                    "fontSize": {
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "ocr-large": ["16px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "ocr-data": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "data-table": ["13px", { "lineHeight": "18px", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(17, 22, 34, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(79, 141, 255, 0.15);
+        }
+        .ai-glow {
+            box-shadow: 0 0 15px rgba(79, 141, 255, 0.2);
+        }
+        .alert-glow {
+            box-shadow: 0 0 15px rgba(255, 180, 171, 0.2);
+            border-color: #ffb4ab !important;
+        }
+        .data-table-row {
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .ocr-badge {
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            color: #00e676;
+        }
+        
+        /* ByteTrack overlays */
+        .bbox-red { border: 2px solid #ffb4ab; }
+        .bbox-green { border: 2px solid #00e676; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="hidden md:flex fixed top-0 left-0 w-full z-50 justify-between items-center px-container_margin docked full-width top-0 h-14 border-b border-white/5 bg-surface/80 backdrop-blur-xl">
+<div class="flex items-center gap-4">
+<span class="font-display-lg text-display-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">SENTINEL</span>
+<nav class="flex gap-6 ml-8 h-full items-center">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Home</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">ANPR</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined" data-icon="memory">memory</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden border border-white/10">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a technical operator in a command center, cool blue lighting, high quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCD-_TLABYHo1xD1wuS0HBTRZaUFlYFk8aXBcb0bzezvAC_kyrYBqldUfiuZCDgZLDVEe-DwC_2b9E1ty26Gid54RZ9btdQoCELWiR2Yy4MUb61SS4tEozMns0NqpiclIFy5TBUUYNwjYy6MzCIMq89C4AqafISqP_qivHu32UAMghhUmeMOc5XsNBxCm86tPWq-BEjk6itV3YGR0TumHvo6ZVmUASHkQClBbPBR6Fm84CgvbsI4KAd"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="hidden md:flex fixed left-0 top-0 h-full w-[260px] flex-col py-stack_lg z-40 bg-surface-container-low border-r border-white/5 shadow-lg pt-20">
+<div class="px-container_margin mb-8 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center border border-white/10">
+<span class="material-symbols-outlined text-primary">shield</span>
+</div>
+<div>
+<h2 class="font-headline-md text-[18px] font-bold text-primary leading-tight">SENTINEL</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70">AI Command Center</p>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-1 px-3">
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-body-md text-body-md">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="license">license</span>
+<span class="font-body-md text-body-md">ANPR</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="speed">speed</span>
+<span class="font-body-md text-body-md">Speed Estimation</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span class="font-body-md text-body-md">Overspeeding</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md border-l-[3px] border-primary bg-gradient-to-r from-primary/10 to-transparent text-primary font-bold" href="#">
+<span class="material-symbols-outlined" data-icon="safety_check" data-weight="fill" style="font-variation-settings: 'FILL' 1;">safety_check</span>
+<span class="font-body-md text-body-md">Helmet Violation</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="emergency">emergency</span>
+<span class="font-body-md text-body-md">Accident Detection</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="palette">palette</span>
+<span class="font-body-md text-body-md">Vehicle Color</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings_input_component">settings_input_component</span>
+<span class="font-body-md text-body-md">Stream Manager</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-1 px-3 border-t border-white/5 pt-4">
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-body-md text-body-md">Support</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-md text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="font-body-md text-body-md">Logs</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="md:ml-[260px] pt-14 p-container_margin min-h-screen flex flex-col gap-gutter">
+<!-- Header Section -->
+<div class="flex justify-between items-end mb-2">
+<div>
+<h1 class="font-title-sm text-title-sm text-on-background">Helmet Violation + ANPR Module</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Live inference and evidence collection for two-wheeler compliance.</p>
+</div>
+<div class="flex gap-3">
+<div class="glass-panel px-4 py-2 rounded flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+<span class="font-ocr-data text-ocr-data text-on-surface">REC</span>
+</div>
+<div class="glass-panel px-4 py-2 rounded flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">videocam</span>
+<span class="font-ocr-data text-ocr-data text-primary">CAM_04_SOUTH</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col lg:flex-row gap-gutter h-full flex-1">
+<!-- Left Column: Live Inference (60%) -->
+<div class="lg:w-3/5 flex flex-col gap-gutter">
+<div class="glass-panel rounded-lg overflow-hidden relative flex-1 min-h-[500px]">
+<div class="bg-cover bg-center w-full h-full absolute inset-0" data-alt="A high resolution traffic camera feed showing a busy intersection in a city during daytime. Cars and motorcycles are visible. The image has a slight blue technical tint suitable for an AI command center overlay." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCJlLZqOKxxfHcH_BSYbmDlrxq_Jj1fQV6mSzDCRIs2BLjMySRW4_ou8CjLeHTvzK_xEEBNtqFIEPuWw9Q6mJhCY8e2Z4QI6eyPzj0UDehfgsc9WlN1JF7C0CczGbl-2-7Yw9gUoWIKwWtFzBUyy4LBTl87svB4h6h5fsJ12j856Q6DRkflolxvxkcVgRgVKWprb0pL-FnE8hnMrl6QsP2vW2rfFbX-eTlcX9WVgVQtoUBs4vCRyjlT')"></div>
+<!-- HUD Overlays -->
+<div class="absolute top-4 left-4 flex gap-2">
+<div class="bg-surface/80 backdrop-blur border border-white/10 px-3 py-1.5 rounded font-ocr-data text-ocr-data text-primary">
+                            FPS: 29.97
+                        </div>
+<div class="bg-surface/80 backdrop-blur border border-white/10 px-3 py-1.5 rounded font-ocr-data text-ocr-data text-secondary">
+                            RES: 1920x1080
+                        </div>
+</div>
+<div class="absolute top-4 right-4 flex flex-col gap-2 items-end">
+<div class="bg-surface-container-high/90 backdrop-blur border border-white/10 px-4 py-2 rounded-lg shadow-lg text-right">
+<div class="font-label-caps text-label-caps text-on-surface-variant">UNIQUE BIKERS</div>
+<div class="font-ocr-large text-ocr-large text-tertiary">1,402</div>
+</div>
+<div class="bg-surface-container-high/90 backdrop-blur border border-error/30 px-4 py-2 rounded-lg shadow-lg text-right">
+<div class="font-label-caps text-label-caps text-on-surface-variant">VIOLATORS</div>
+<div class="font-ocr-large text-ocr-large text-error">128</div>
+</div>
+</div>
+<!-- ByteTrack Annotations Mockup -->
+<div class="absolute top-1/4 left-1/3 w-32 h-40 bbox-green bg-green-500/10 flex items-start justify-start p-1">
+<span class="bg-[#00e676] text-black font-ocr-data text-[10px] px-1 rounded-sm">ID:45 HELMET 98%</span>
+</div>
+<div class="absolute top-1/3 right-1/4 w-28 h-36 bbox-red bg-red-500/10 flex items-start justify-start p-1">
+<span class="bg-[#ffb4ab] text-black font-ocr-data text-[10px] px-1 rounded-sm">ID:89 NO_HELMET 95%</span>
+</div>
+</div>
+<!-- Bottom Chart -->
+<div class="glass-panel rounded-lg p-card_padding h-48 flex items-center justify-between">
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface mb-2">Compliance Ratio</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-[200px]">Real-time ratio of riders with helmets versus violators.</p>
+</div>
+<div class="relative w-32 h-32">
+<!-- Pseudo donut chart using borders -->
+<div class="absolute inset-0 rounded-full border-[16px] border-surface-container-highest"></div>
+<div class="absolute inset-0 rounded-full border-[16px] border-[#00e676] opacity-80" style="clip-path: polygon(50% 0%, 100% 0, 100% 100%, 0 100%, 0 0, 50% 50%);"></div>
+<div class="absolute inset-0 flex items-center justify-center flex-col">
+<span class="font-ocr-large text-ocr-large text-on-surface">91%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Evidence Panel (40%) -->
+<div class="lg:w-2/5 flex flex-col gap-gutter">
+<!-- KPI Grid -->
+<div class="grid grid-cols-2 gap-3">
+<div class="glass-panel p-3 rounded-lg flex flex-col justify-between h-24">
+<span class="font-label-caps text-label-caps text-on-surface-variant">TOTAL FRAMES</span>
+<span class="font-ocr-large text-ocr-large text-primary">2,450,192</span>
+</div>
+<div class="glass-panel p-3 rounded-lg flex flex-col justify-between h-24">
+<span class="font-label-caps text-label-caps text-on-surface-variant">PEDESTRIAN FILTERED</span>
+<span class="font-ocr-large text-ocr-large text-tertiary">8,405</span>
+</div>
+</div>
+<!-- Violation Evidence Table -->
+<div class="glass-panel rounded-lg p-card_padding flex-1 flex flex-col overflow-hidden">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-title-sm text-title-sm text-on-surface">Violation Evidence</h3>
+<button class="bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-container font-label-caps text-[10px] px-3 py-1.5 rounded-full hover:opacity-90 transition-opacity">EXPORT LOG</button>
+</div>
+<div class="overflow-y-auto flex-1 pr-2 custom-scrollbar">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="font-label-caps text-label-caps text-on-surface-variant border-b border-white/5 pb-2">
+<th class="pb-3 font-normal">ROI</th>
+<th class="pb-3 font-normal">DETAILS</th>
+<th class="pb-3 font-normal text-right">CONFIDENCE</th>
+</tr>
+</thead>
+<tbody>
+<!-- Row 1 -->
+<tr class="data-table-row hover:bg-surface-container-high/50 transition-colors">
+<td class="py-3">
+<div class="flex gap-2">
+<img alt="Violator ROI" class="w-12 h-12 object-cover rounded border border-error/50" data-alt="Cropped security camera image of a person riding a motorcycle without a helmet. High contrast, slightly blurry due to motion." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBq1K-y-uGp_jsf9UVdoZIEiN0_q5KLPQfwNBNL21A9de9RGOAAmu5RnBmhxm1NIscjFhuDZAVK8so0_Q3XT1II0AWwynPHanBtuAWORwgkTgEY7S4ac_oMvZYD1nAqq-rv2B-_RHWNj1C7odYRRjxwcf2-uGHPyJzqdbahEIjrd_DYcg29SzCQzDx2Oom93_iAUmyKGhWmYrPWL8ODWP3G7JwYtdCCLIpiLTbxBLal6XgRilzXotsd"/>
+<img alt="Plate Crop" class="w-16 h-12 object-cover rounded border border-white/10" data-alt="Cropped security camera image of a motorcycle license plate reading AB12CDE. High contrast, black and white." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlz0f1oOOz2E813wJMr0b1hZ39pY1ipkyRmlFl8gRSDKi7Kwg__wQ5xtyGkm-VHdJn6qML3x7D_BJYnqTjw1Eov01G2jO8YHMNLPe3wQn4DcNFQnELNLF-L9WMHGzhm3HrHsClTSuV7bKadhyIzf5NMKYzbSnbJvdTZnhLMdeXsWEcibGYYxlX21965DuCZ6BbafHuTKe07T_Lr3QVcWp9NNI5eWKPPIbVjzhzhb3EUUxCzxUr9D4-"/>
+</div>
+</td>
+<td class="py-3">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="ocr-badge font-ocr-data px-1.5 py-0.5 rounded text-[10px]">AB12CDE</span>
+<span class="font-ocr-data text-[10px] text-on-surface-variant">ID:89</span>
+</div>
+<span class="font-body-md text-[11px] text-on-surface-variant">14:02:45.33</span>
+</div>
+</td>
+<td class="py-3 align-middle">
+<div class="flex flex-col items-end gap-1">
+<span class="font-ocr-data text-[11px] text-error">95%</span>
+<div class="w-16 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error" style="width: 95%"></div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="data-table-row hover:bg-surface-container-high/50 transition-colors">
+<td class="py-3">
+<div class="flex gap-2">
+<img alt="Violator ROI" class="w-12 h-12 object-cover rounded border border-error/50" data-alt="Cropped security camera image of a person riding a scooter without a helmet. Daytime lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfWdiQca3oHMQDar2qNusOeYlQc_sw_DCj23hOeqUI70UKrPWDVgWqY3eFHqbOEnFuUP6Hx8DJHh1TOuLWAbL0wDWWjZjS6aLt2zKOxFqipyrc6cpbdcK70af0Pue_zU7j10OO3t1w9KutlBZgmnRClU5_E8aJRe0daZ6fqW4xnrvdbh8F0nGionJMjedRGsbTorusWwCk-5S1ZebE8-TKR3Cuayxpqo-Skk--zCX4u6yYfvWFEvdF"/>
+<img alt="Plate Crop" class="w-16 h-12 object-cover rounded border border-white/10" data-alt="Cropped security camera image of a scooter license plate reading XY99ZZZ." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAckeaxemE0BeL_V1CmowD3FmyuYGg6j10oWlW6v4Rq7oWxsoFgoGd_O8DAXV-KrJPvviZ-_IOkyBwJml0hG9jBun-QX3kLF8GxMF874LOk-8razqWCzKlXngUdejiHfhPUY-zhOfzhXJXNWfZoCZePeZXJh5_84cES7KbhAvtfvDdzL0pJBr6bf5Xukw0qEtLgryuXZzKmGjaeZrin9IFtSwCbVowq8Q8XYVR_OborJ1gk1o-YuDwL"/>
+</div>
+</td>
+<td class="py-3">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="ocr-badge font-ocr-data px-1.5 py-0.5 rounded text-[10px]">XY99ZZZ</span>
+<span class="font-ocr-data text-[10px] text-on-surface-variant">ID:112</span>
+</div>
+<span class="font-body-md text-[11px] text-on-surface-variant">14:01:12.80</span>
+</div>
+</td>
+<td class="py-3 align-middle">
+<div class="flex flex-col items-end gap-1">
+<span class="font-ocr-data text-[11px] text-error">92%</span>
+<div class="w-16 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error" style="width: 92%"></div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="data-table-row hover:bg-surface-container-high/50 transition-colors">
+<td class="py-3">
+<div class="flex gap-2">
+<img alt="Violator ROI" class="w-12 h-12 object-cover rounded border border-error/50" data-alt="Cropped security camera image of a person on a moped without a helmet." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAh4GI_6yd5OY9H1dyBwepk1iZSTyWUXa5PyTmg6fMJ4raulpyOCCdbrbFk6ZTS_npFodEo1gZOMSZpeKlMY9qvMpWO5AKEfnuP5vWwuYDZp2pPGkJT9eyjc4z8R5cH9ilN5B9XCa0QpHerrZjmurxaTninrTPcovmEmg-JNkqBKt1pLD0uET1X-ViLzSe9Yf11SGzy_snTcCwMUp1gXpDKw2ZldI6AzJ5rfj3Z-Xu6VJjWJ33TRVxm"/>
+<div class="w-16 h-12 bg-surface-container-highest flex items-center justify-center rounded border border-white/10">
+<span class="font-label-caps text-[9px] text-on-surface-variant">NO PLATE</span>
+</div>
+</div>
+</td>
+<td class="py-3">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="bg-surface-container-highest text-on-surface-variant font-ocr-data px-1.5 py-0.5 rounded text-[10px] border border-white/5">UNKNOWN</span>
+<span class="font-ocr-data text-[10px] text-on-surface-variant">ID:145</span>
+</div>
+<span class="font-body-md text-[11px] text-on-surface-variant">13:58:05.11</span>
+</div>
+</td>
+<td class="py-3 align-middle">
+<div class="flex flex-col items-end gap-1">
+<span class="font-ocr-data text-[11px] text-error">88%</span>
+<div class="w-16 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error" style="width: 88%"></div>
+</div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</main>
+<style>
+        /* Custom Scrollbar for evidence table */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(79, 141, 255, 0.3);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(79, 141, 255, 0.5);
+        }
+    </style>
+</body></html>

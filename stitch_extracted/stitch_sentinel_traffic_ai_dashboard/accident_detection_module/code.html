@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Accident Detection - SENTINEL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#eedcff",
+                        "inverse-on-surface": "#213243",
+                        "tertiary-fixed": "#a1efff",
+                        "on-primary-fixed-variant": "#004397",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#d0acff",
+                        "on-surface": "#d3e4fb",
+                        "error": "#ffb4ab",
+                        "on-secondary": "#450086",
+                        "primary-fixed": "#d8e2ff",
+                        "on-secondary-fixed": "#290055",
+                        "on-tertiary-container": "#002f36",
+                        "surface-container-high": "#1b2b3c",
+                        "outline-variant": "#424753",
+                        "secondary-fixed-dim": "#d8b9ff",
+                        "secondary": "#d8b9ff",
+                        "tertiary": "#44d8f1",
+                        "surface-container-lowest": "#000f1f",
+                        "surface-bright": "#2a3b4c",
+                        "inverse-surface": "#d3e4fb",
+                        "tertiary-fixed-dim": "#44d8f1",
+                        "on-primary-fixed": "#001a43",
+                        "on-tertiary-fixed-variant": "#004e59",
+                        "on-background": "#d3e4fb",
+                        "surface-dim": "#031425",
+                        "surface": "#031425",
+                        "on-tertiary": "#00363e",
+                        "primary-fixed-dim": "#aec6ff",
+                        "tertiary-container": "#009fb4",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-container": "#508eff",
+                        "on-tertiary-fixed": "#001f25",
+                        "on-primary": "#002e6b",
+                        "inverse-primary": "#0059c5",
+                        "secondary-container": "#6904c5",
+                        "surface-container-highest": "#263648",
+                        "primary": "#aec6ff",
+                        "surface-container-low": "#0b1d2d",
+                        "on-primary-container": "#00275e",
+                        "on-secondary-fixed-variant": "#6300bb",
+                        "surface-tint": "#aec6ff",
+                        "on-error": "#690005",
+                        "background": "#031425",
+                        "outline": "#8c909f",
+                        "surface-container": "#0f2131",
+                        "surface-variant": "#263648",
+                        "on-error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack_sm": "8px",
+                        "card_padding": "20px",
+                        "data_row_height": "36px",
+                        "container_margin": "24px",
+                        "stack_lg": "24px",
+                        "stack_md": "16px",
+                        "gutter": "16px",
+                        "sidebar_width": "260px"
+                    },
+                    "fontFamily": {
+                        "title-sm": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "ocr-large": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "ocr-data": ["JetBrains Mono"],
+                        "headline-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "data-table": ["Inter"]
+                    },
+                    "fontSize": {
+                        "title-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "ocr-large": ["16px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "ocr-data": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "data-table": ["13px", { "lineHeight": "18px", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #070a0f; /* Level 1 Base */
+            color: #d3e4fb;
+        }
+        
+        .glass-overlay {
+            background: rgba(11, 15, 24, 0.6);
+            backdrop-filter: blur(12px);
+        }
+
+        .sentinel-card {
+            background-color: #111622;
+            border: 1px solid rgba(79, 141, 255, 0.15);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .sentinel-card-alert {
+            background-color: #111622;
+            border: 1px solid rgba(255, 180, 171, 0.3); /* error semantic */
+            box-shadow: 0 0 15px rgba(255, 180, 171, 0.1);
+        }
+
+        .sentinel-button-primary {
+            background: linear-gradient(90deg, #4f8dff 0%, #a259ff 100%);
+            color: white;
+            border: none;
+        }
+        
+        .sentinel-button-secondary {
+            background: transparent;
+            border: 1px solid rgba(79, 141, 255, 0.3);
+            color: #aec6ff; /* primary */
+        }
+
+        .ocr-badge {
+            background-color: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            color: #00e676; /* success */
+        }
+        
+        .ocr-badge-alert {
+            background-color: rgba(255, 180, 171, 0.1);
+            border: 1px solid rgba(255, 180, 171, 0.3);
+            color: #ffb4ab; /* error */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .detection-box {
+            position: absolute;
+            border: 2px solid #ffb4ab;
+            background: rgba(255, 180, 171, 0.1);
+            box-shadow: 0 0 10px rgba(255, 180, 171, 0.5);
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md bg-background text-on-background overflow-hidden h-screen flex">
+<!-- SideNavBar -->
+<nav class="hidden md:flex fixed left-0 top-0 h-full w-[260px] flex-col py-stack_lg z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-white/5 shadow-lg">
+<div class="px-container_margin mb-8 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-container to-secondary-container flex items-center justify-center shadow-[0_0_15px_rgba(79,141,255,0.3)]">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary leading-none">SENTINEL</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-70 mt-1">AI Command Center</p>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto px-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-caps text-label-caps">Overview</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="license">license</span>
+<span class="font-label-caps text-label-caps">ANPR</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="speed">speed</span>
+<span class="font-label-caps text-label-caps">Speed Estimation</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span class="font-label-caps text-label-caps">Overspeeding</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="safety_check">safety_check</span>
+<span class="font-label-caps text-label-caps">Helmet Violation</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg border-l-[3px] border-primary bg-gradient-to-r from-primary/10 to-transparent text-primary font-bold scale-[0.98]" href="#">
+<span class="material-symbols-outlined" data-icon="emergency">emergency</span>
+<span class="font-label-caps text-label-caps">Accident Detection</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="palette">palette</span>
+<span class="font-label-caps text-label-caps">Vehicle Color</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings_input_component">settings_input_component</span>
+<span class="font-label-caps text-label-caps">Stream Manager</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</a>
+</div>
+<div class="px-4 mt-auto pt-4 border-t border-white/5 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-label-caps text-label-caps">Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-container-high transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="font-label-caps text-label-caps">Logs</span>
+</a>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="flex-1 ml-[260px] flex flex-col h-screen overflow-hidden bg-[#070a0f]">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-[260px] right-0 z-30 h-14 bg-surface/80 dark:bg-surface border-b border-white/5 backdrop-blur-xl flex justify-between items-center px-container_margin">
+<div class="flex items-center gap-6">
+<!-- Mobile Menu Trigger -->
+<button class="md:hidden text-on-surface-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="hidden md:flex gap-6">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 text-title-sm" href="#">Home</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 text-title-sm" href="#">ANPR</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200 relative">
+<span class="material-symbols-outlined" data-icon="memory">memory</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-surface-container-high border border-white/10 overflow-hidden ml-2 cursor-pointer">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A futuristic AI operator avatar in a technical control room, neon blue and deep space aesthetics, highly detailed digital art style, glowing accents, serious expression, 4k resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzNGpNF9NQ2jwze8RhwujDwSfvYG1AOcPp3iXRVdF1ynppQuF_jeOf2aFZ10E7OUrDmHHZCZXhvQ57Wmc5xBP3XG9uxumzyqpc1jDMceGuZxfWAxgnuKSZ4mj2BSDSEyLN1GoI6sTqZgWoV2VVkdWUH1oIBWy84kAPAnF6EaGOcTnCGtBwDqcHzPUFXsTtGdhPQhgJy1gitfd96R9VYEQVahZpccazxk4gTFL8UzMnYV-0BTiftxT_"/>
+</div>
+</div>
+</header>
+<!-- Canvas -->
+<div class="flex-1 flex flex-col mt-14 p-container_margin gap-stack_lg h-[calc(100vh-3.5rem)] overflow-hidden">
+<!-- Header -->
+<div class="flex justify-between items-end shrink-0">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-surface m-0">Accident Detection Module</h2>
+<p class="text-on-surface-variant mt-1">Live intersection monitoring and collision analysis.</p>
+</div>
+<div class="flex gap-3">
+<div class="px-3 py-1.5 rounded-md bg-surface-container border border-white/5 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-success animate-pulse shadow-[0_0_8px_#00e676]"></span>
+<span class="font-ocr-data text-ocr-data text-on-surface">STREAM ACTIVE</span>
+</div>
+</div>
+</div>
+<!-- Content Area: Top 70% Video, Bottom 30% Analytics -->
+<div class="flex-1 flex flex-col gap-gutter min-h-0">
+<!-- Top: Live Inference Video -->
+<div class="flex-[7] sentinel-card rounded-xl overflow-hidden relative group">
+<!-- Video Placeholder -->
+<div class="absolute inset-0 bg-surface-dim">
+<img class="w-full h-full object-cover opacity-60 mix-blend-luminosity" data-alt="A highly detailed night-time traffic camera feed showing a busy multi-lane intersection. A minor car collision is visible in the center, illuminated by streetlights and vehicle headlights. Cybernetic overlays and data processing glitches faintly overlay the image, conveying a high-tech surveillance aesthetic. Dark moody tones with sharp contrasting lights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuApNFDXY91ZbflODAWivpzm3sHkJk978BBwK9XtgQAxqqsEld7tBk-LEyY-rYLITN5XmNQlWGPUGjQnPcExe1TCRCql4KajMNNM66Kq_sK0EskegpeHiDGlmlwcqTFGN-iVuWl0004kdZH_ezOI2b8_qnIDIdNQpoe2AqLQVB7Ss_0PXOHsscHFeLrT4iV6ALFdiTG2DIe1evY3TfGA42GyawkndtIXCvppxdwVNURnP-VpljC3guHY"/>
+</div>
+<!-- Overlays -->
+<div class="absolute inset-0 pointer-events-none z-10 p-4 flex flex-col justify-between">
+<!-- Top HUD -->
+<div class="flex justify-between items-start">
+<div class="flex gap-2">
+<div class="glass-overlay px-2 py-1 rounded border border-white/10 font-ocr-data text-ocr-data text-primary">
+                                    CAM_04_NORTH
+                                </div>
+<div class="glass-overlay px-2 py-1 rounded border border-white/10 font-ocr-data text-ocr-data text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] align-middle mr-1" data-icon="videocam">videocam</span> 4K / 60FPS
+                                </div>
+</div>
+<div class="glass-overlay px-3 py-1.5 rounded-lg border border-error/30 font-ocr-large text-ocr-large text-error flex items-center gap-2 shadow-[0_0_15px_rgba(255,180,171,0.2)]">
+<span class="material-symbols-outlined animate-pulse" data-icon="warning">warning</span>
+                                ALERT: INCIDENT DETECTED
+                            </div>
+</div>
+<!-- Bounding Boxes (Simulated) -->
+<div class="relative w-full h-full">
+<!-- Accident Box 1 -->
+<div class="detection-box rounded-sm" style="top: 40%; left: 35%; width: 25%; height: 20%;">
+<div class="absolute -top-7 left-[-2px] bg-error/20 border border-error text-error font-ocr-data text-ocr-data px-1 whitespace-nowrap backdrop-blur-sm">
+                                    COLLISION 98%
+                                </div>
+</div>
+<!-- Vehicle Box 2 -->
+<div class="absolute border border-primary/50 rounded-sm bg-primary/5" style="top: 30%; left: 65%; width: 15%; height: 12%;">
+<div class="absolute -top-5 left-[-1px] bg-surface-container-high text-primary font-ocr-data text-[10px] px-1 border border-primary/20">
+                                    VEHICLE 85%
+                                </div>
+</div>
+</div>
+<!-- Bottom HUD -->
+<div class="flex justify-between items-end">
+<div class="glass-overlay p-3 rounded-lg border border-white/10 max-w-sm">
+<div class="font-label-caps text-label-caps text-on-surface-variant mb-2">Model Status</div>
+<div class="flex justify-between font-ocr-data text-ocr-data text-on-surface mb-1">
+<span>Inference Latency</span>
+<span class="text-tertiary">12ms</span>
+</div>
+<div class="flex justify-between font-ocr-data text-ocr-data text-on-surface">
+<span>Throughput</span>
+<span class="text-primary">245 fps</span>
+</div>
+</div>
+<div class="flex gap-2 pointer-events-auto">
+<button class="w-10 h-10 rounded-lg bg-surface-container-high border border-white/10 flex items-center justify-center hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-on-surface" data-icon="fullscreen">fullscreen</span>
+</button>
+<button class="w-10 h-10 rounded-lg bg-surface-container-high border border-white/10 flex items-center justify-center hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-on-surface" data-icon="tune">tune</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom: Analytics Strip -->
+<div class="flex-[3] flex gap-gutter min-h-[160px]">
+<!-- KPI Cards (Left) -->
+<div class="flex flex-col justify-between gap-gutter w-64 shrink-0">
+<div class="sentinel-card-alert flex-1 rounded-xl p-card_padding flex flex-col justify-center relative overflow-hidden">
+<div class="absolute -right-4 -top-4 w-16 h-16 bg-error/10 rounded-full blur-xl"></div>
+<div class="font-label-caps text-label-caps text-error opacity-80 flex items-center gap-1 mb-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="emergency">emergency</span> Today
+                            </div>
+<div class="font-display-lg text-display-lg text-on-surface">14</div>
+<div class="text-[12px] text-on-surface-variant mt-1">+2 from yesterday</div>
+</div>
+<div class="flex gap-gutter flex-1">
+<div class="sentinel-card flex-1 rounded-xl p-3 flex flex-col justify-center">
+<div class="font-label-caps text-label-caps text-on-surface-variant mb-1">High Conf.</div>
+<div class="font-headline-md text-headline-md text-tertiary">92%</div>
+</div>
+<div class="sentinel-card flex-1 rounded-xl p-3 flex flex-col justify-center">
+<div class="font-label-caps text-label-caps text-on-surface-variant mb-1">Avg Score</div>
+<div class="font-headline-md text-headline-md text-primary">0.89</div>
+</div>
+</div>
+</div>
+<!-- Accident Events Feed (Right) -->
+<div class="sentinel-card flex-1 rounded-xl flex flex-col overflow-hidden">
+<div class="px-card_padding py-3 border-b border-white/5 bg-surface-container-highest/30 flex justify-between items-center">
+<h3 class="font-title-sm text-title-sm text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]" data-icon="list_alt">list_alt</span>
+                                Live Incident Log
+                            </h3>
+<button class="text-[12px] text-primary hover:text-tertiary flex items-center gap-1 transition-colors">
+                                View All <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto p-2">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-[#111622] z-10">
+<tr class="font-label-caps text-label-caps text-on-surface-variant/70 border-b border-white/5">
+<th class="py-2 pl-4 font-normal">Timestamp</th>
+<th class="py-2 font-normal">Location</th>
+<th class="py-2 font-normal">Confidence</th>
+<th class="py-2 font-normal">Snapshot</th>
+<th class="py-2 pr-4 font-normal text-right">Action</th>
+</tr>
+</thead>
+<tbody>
+<!-- Row 1 (High Alert) -->
+<tr class="border-b border-white/5 bg-error/5 hover:bg-surface-variant transition-colors">
+<td class="py-3 pl-4 font-ocr-data text-ocr-data text-on-surface whitespace-nowrap">
+                                            14:23:45.902
+                                        </td>
+<td class="py-3 text-body-md text-on-surface-variant">
+                                            Junction 4A North
+                                        </td>
+<td class="py-3">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-error" style="width: 98%"></div>
+</div>
+<span class="font-ocr-data text-ocr-data text-error">0.98</span>
+</div>
+</td>
+<td class="py-3">
+<div class="w-12 h-8 rounded bg-surface border border-error/30 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A small thumbnail crop of a traffic camera feed showing two cars colliding in an intersection, highly detailed, slightly blurry due to motion, dark urban setting, red bounding box implied." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwbrQZ8A6vymEL0Nuuq0L_nY4hiOe7_7gH27cWvYByl5ohQfluhuBDhpwIEpbPWZWWXtxwco4Wb-eU9ovdQte5LY5O0wE2Fg3LPNMrCm0uDPOmMceGoqts0oCDLRi4sVXJaN_nzvFxQObPW8QFANzpdR1hexXMWPud6PWoHai9d2KX1LK7I4LI2yD47HZz1CLxcVi8tS6brIvIHX_xqAa6LKdS1Sxkecw79KjE_i9c-nY7zL1nSJba"/>
+</div>
+</td>
+<td class="py-3 pr-4 text-right">
+<button class="px-3 py-1 rounded bg-error/10 text-error border border-error/30 hover:bg-error hover:text-on-error transition-colors font-title-sm text-[12px]">
+                                                Review
+                                            </button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="border-b border-white/5 hover:bg-surface-variant transition-colors">
+<td class="py-3 pl-4 font-ocr-data text-ocr-data text-on-surface whitespace-nowrap">
+                                            13:10:12.115
+                                        </td>
+<td class="py-3 text-body-md text-on-surface-variant">
+                                            Main St &amp; 5th Ave
+                                        </td>
+<td class="py-3">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-warning" style="width: 82%"></div>
+</div>
+<span class="font-ocr-data text-ocr-data text-warning">0.82</span>
+</div>
+</td>
+<td class="py-3">
+<div class="w-12 h-8 rounded bg-surface border border-white/10 overflow-hidden">
+<img class="w-full h-full object-cover opacity-80" data-alt="A small thumbnail crop of a traffic camera feed showing a motorcycle skidding near a car, highly detailed, daylight, urban setting, yellow tint." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBe9Aalzyk8pFJ_-Bs_X6EYSmq8qmTX-4m_Ne18G8tNBpk5vJBmZ9HGYyU2O4Rrk1k7edDPfKYgH0Dl2kiO9TGwkd7BvY6xSTzb6VsreoT9nFee92BPh6v0Kt-vQbsOjwrZ6U6up1Punk4uyWwEygYco07_Suc7tHiBmFvpIGaJDkBYkuXFRJwu1mePgg1L74bOy1XZOqNOThRezWnQ4DHC4DB2LXu9uHr-_tkZUY35RHz_xy8o_yz9"/>
+</div>
+</td>
+<td class="py-3 pr-4 text-right">
+<button class="px-3 py-1 rounded sentinel-button-secondary font-title-sm text-[12px] hover:bg-primary/10">
+                                                Review
+                                            </button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="border-b border-white/5 hover:bg-surface-variant transition-colors">
+<td class="py-3 pl-4 font-ocr-data text-ocr-data text-on-surface whitespace-nowrap">
+                                            11:45:00.001
+                                        </td>
+<td class="py-3 text-body-md text-on-surface-variant">
+                                            Highway 101 South
+                                        </td>
+<td class="py-3">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 75%"></div>
+</div>
+<span class="font-ocr-data text-ocr-data text-primary">0.75</span>
+</div>
+</td>
+<td class="py-3">
+<div class="w-12 h-8 rounded bg-surface border border-white/10 overflow-hidden">
+<img class="w-full h-full object-cover opacity-80" data-alt="A small thumbnail crop of a highway camera feed showing a car swerving near the median, highly detailed, overcast day, grey tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGLJ8ru5rhfquHpJEjYHGQytyUzUA16XNpD3Cl9B98Bz4LH0x5Wo1N-ONbyJ-o_OU8suT_hfWBOrb5vdydUPer-OcbxeN93rYtqtSaI4EkEf12Vfc9I3r2L1WuPnGOaUykGkLuGRFr-VrvuI-Hkx36LA5OW-CvGD27V8e0T71vqBcfMq64AUX6GYow2y6hm1eObLqGH8eD3BRXBcUXbO4sMJOeXXB6I3LlM2kweX7TAQ-lbhnenNrN"/>
+</div>
+</td>
+<td class="py-3 pr-4 text-right">
+<button class="px-3 py-1 rounded sentinel-button-secondary font-title-sm text-[12px] hover:bg-primary/10">
+                                                Review
+                                            </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
